@@ -19,10 +19,12 @@ Repositorio del Grupo 2 de Análisis y Diseño de Software (ADSW), proyecto Agen
 │   ├── 1. ELICITACION/
 │   ├── 2. DISEÑOS/
 │   ├── 3. CODIGO/
-│   ├── ANALISIS/  (incluye Talleres/)
+│   ├── ANALISIS/
 │   ├── DT/
 │   ├── Informe final/
-│   └── KANBAN/
+│   ├── KANBAN/
+│   └── Talleres/
+│       └── Taller CRUD Estudiante/
 ├── Unidad 3/
 └── README.md
 ```
@@ -30,5 +32,5 @@ Repositorio del Grupo 2 de Análisis y Diseño de Software (ADSW), proyecto Agen
 | Carpeta | Contenido |
 |---|---|
 | `Unidad 1/` | SRS, informe y matriz IREB, casos de uso, guías, enlaces de videos y estructura base del proyecto |
-| `Unidad 2/` | Matriz de historias de usuario, backlog, informe CRUD básico, informe final de patrones de diseño y talleres |
+| `Unidad 2/` | Matriz de historias de usuario, backlog, informe CRUD básico y talleres (Taller CRUD Estudiante: patrones de diseño) |
 | `Unidad 3/` | Entregables de la Unidad 3 |
