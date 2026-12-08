@@ -7,39 +7,28 @@ Repositorio del Grupo 2 de Análisis y Diseño de Software (ADSW), proyecto Agen
 
 ```
 .
-├── 1. ELICITACION/
-│   ├── 1.0 Especificación RS/
-│   ├── 1.1 Cronograma/
-│   ├── 1.2 Matriz IREB/
-│   ├── 1.3 Historias de usuario/
-│   ├── 1.4 Actas de Reunion/
-│   ├── 1.5 Backlog/
-│   ├── 1.6 Pruebas Unitarias/
-│   └── 1.7 Reporte de errores/
-├── 2. DISEÑOS/
-│   ├── 1.0 Patron de diseño/
-│   ├── 1.1 Diseño de arquitectura/
-│   ├── 1.2 Casos de Uso Extendido/
-│   ├── 1.3 Diagramas de clases/
-│   ├── 1.4 Diagramas de Componentes/
-│   └── 1.5 Diagramas ER/
-├── 3. CODIGO/
-├── ANALISIS/
-│   ├── Guias/
-│   ├── RUBRICAS_Exp1/
-│   └── Talleres/
-├── DT/
-├── Informe final/
-├── KANBAN/
+├── Unidad 1/                 (hasta el 9 de noviembre)
+│   ├── 1. ELICITACION/
+│   ├── 2. DISEÑOS/
+│   ├── 3. CODIGO/
+│   ├── ANALISIS/
+│   ├── DT/
+│   ├── Informe final/
+│   └── KANBAN/
+├── Unidad 2/                 (desde el 10 de noviembre, misma estructura)
+│   ├── 1. ELICITACION/
+│   ├── 2. DISEÑOS/
+│   ├── 3. CODIGO/
+│   ├── ANALISIS/  (incluye Talleres/)
+│   ├── DT/
+│   ├── Informe final/
+│   └── KANBAN/
+├── Unidad 3/
 └── README.md
 ```
 
 | Carpeta | Contenido |
 |---|---|
-| `1. ELICITACION/` | Levantamiento de requisitos: SRS, informe y matriz IREB, historias de usuario, actas, backlog, pruebas y reporte de errores |
-| `2. DISEÑOS/` | Patrones, arquitectura, casos de uso extendidos y diagramas de clases, componentes y ER |
-| `3. CODIGO/` | Código fuente del proyecto |
-| `ANALISIS/` | Casos de uso descritos y trazabilidad; guías, rúbricas y talleres |
-| `DT/` | Design Thinking |
-| `Informe final/` | Entregables finales y reporte consolidado |
-| `KANBAN/` | Tablero Kanban, backlog y sprints |
+| `Unidad 1/` | SRS, informe y matriz IREB, casos de uso, guías, enlaces de videos y estructura base del proyecto |
+| `Unidad 2/` | Matriz de historias de usuario, backlog, informe CRUD básico, informe final de patrones de diseño y talleres |
+| `Unidad 3/` | Entregables de la Unidad 3 |
