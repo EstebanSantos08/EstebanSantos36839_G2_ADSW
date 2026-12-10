@@ -1,0 +1,101 @@
+@startuml builder_agendamed
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam class {
+  BorderColor #2B4C7E
+  BackgroundColor<<Director>> #DCEBFA
+  BackgroundColor<<Builder>> #DCEBFA
+  BackgroundColor<<ConcreteBuilder>> #DCEBFA
+  BackgroundColor<<Product>> #DCEBFA
+}
+
+package presentacion {
+  class AgendaMedUI {
+    - servicio : CitaServicio
+    + mostrarMenu() : void
+  }
+}
+
+package servicio {
+  class CitaServicio <<Cliente>> {
+    - repositorio : CitaRepositorio
+    - director : DirectorCita
+    + crearPreReservaWeb(paciente, sucursal, esp, medico, fechaHora, tipoVisita, tarifa) : Cita
+    + crearCitaRecepcion(paciente, sucursal, esp, medico, fechaHora, tipoVisita, tarifa, recepcionista) : Cita
+    + crearCitaWalkIn(paciente, sucursal, esp, medico, fechaHora, tarifa, recepcionista) : Cita
+  }
+}
+
+package builder {
+  class DirectorCita <<Director>> {
+    - builder : CitaBuilder
+    + construirPreReservaWeb(...) : Cita
+    + construirCitaRecepcion(...) : Cita
+    + construirWalkIn(...) : Cita
+  }
+  interface CitaBuilder <<Builder>> {
+    + reiniciar() : CitaBuilder
+    + conId(id : String) : CitaBuilder
+    + conPaciente(cedula : String, nombre : String) : CitaBuilder
+    + conUbicacion(sucursal : String, atiendeWalkIn : boolean) : CitaBuilder
+    + conDetalleClinico(especialidad : String, medico : String, tipoVisita : String) : CitaBuilder
+    + conFechaHora(fechaHora : LocalDateTime) : CitaBuilder
+    + conTarifa(tarifa : double) : CitaBuilder
+    + conEstadoInicial(estado : EstadoCita) : CitaBuilder
+    + conExpiracionPreReserva(minutos : int) : CitaBuilder
+    + conAnotacionRecepcion(recepcionista : String) : CitaBuilder
+    + conAsistenciaConfirmada(confirmada : boolean) : CitaBuilder
+    + construir() : Cita
+  }
+}
+
+package modelo {
+  enum EstadoCita {
+    PRE_RESERVADA
+    PENDIENTE_PAGO
+    CONFIRMADA
+    EXPIRADA
+    CANCELADA
+    CANCELADA_CENTRO
+    ATENDIDA
+    AUSENTE
+  }
+  class Cita <<Product>> {
+    - id : String {readOnly}
+    - cedulaPaciente : String {readOnly}
+    - nombrePaciente : String {readOnly}
+    - sucursal : String {readOnly}
+    - especialidad : String {readOnly}
+    - medico : String {readOnly}
+    - tipoVisita : String {readOnly}
+    - fechaHora : LocalDateTime {readOnly}
+    - tarifa : double {readOnly}
+    - estado : EstadoCita {readOnly}
+    - expiraEn : LocalDateTime {readOnly}
+    - anotacionOrigen : String {readOnly}
+    - asistenciaConfirmada : boolean {readOnly}
+    - Cita(b : Builder)
+    + getters()
+  }
+  class "Cita.Builder" as CitaBuilderConcreto <<ConcreteBuilder>> {
+    + construir() : Cita
+  }
+}
+
+package repositorio {
+  interface CitaRepositorio {
+    + guardar(c : Cita) : void
+    + buscarPorId(id : String) : Optional<Cita>
+    + listar() : List<Cita>
+  }
+}
+
+AgendaMedUI --> CitaServicio
+CitaServicio --> DirectorCita
+CitaServicio --> CitaRepositorio
+DirectorCita --> CitaBuilder
+CitaBuilderConcreto ..|> CitaBuilder
+CitaBuilderConcreto ..> Cita : <<create>>
+Cita +-- CitaBuilderConcreto
+Cita --> EstadoCita
+@enduml

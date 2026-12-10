@@ -1,0 +1,75 @@
+@startuml prototype_agendamed
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam class {
+  BorderColor #2B4C7E
+  BackgroundColor<<Prototype>> #DCEBFA
+  BackgroundColor<<ConcretePrototype>> #DCEBFA
+  BackgroundColor<<Registro>> #DCEBFA
+}
+
+package servicio {
+  class DisponibilidadServicio <<Cliente>> {
+    - registro : RegistroPlantillas<BloqueDisponibilidad>
+    + generarBloquesRecurrentes(clavePlantilla : String, medico : String, fechaInicio : LocalDate, semanas : int) : List<BloqueDisponibilidad>
+    + reprogramarCitaSegura(citaOriginal : Cita, nuevaFechaHora : LocalDateTime, nuevoMedico : String, nuevaSucursal : String) : Cita
+  }
+}
+
+package prototipo {
+  interface "Prototipo<T>" as Prototipo <<Prototype>> {
+    + clonar() : T
+  }
+  class "RegistroPlantillas<T>" as RegistroPlantillas <<Registro>> {
+    - plantillas : Map<String, Prototipo<T>>
+    + registrar(clave : String, prototipo : Prototipo<T>) : void
+    + obtenerClon(clave : String) : T
+    + claves() : Set<String>
+  }
+}
+
+package modelo {
+  class BloqueDisponibilidad <<ConcretePrototype>> {
+    - idBloque : String
+    - sucursal : String
+    - consultorio : String
+    - especialidad : String
+    - medico : String
+    - fecha : LocalDate
+    - horaInicio : LocalTime
+    - horaFin : LocalTime
+    - duracionSlotMin : int
+    - slots : List<Slot>
+    - BloqueDisponibilidad(origen : BloqueDisponibilidad)
+    + clonar() : BloqueDisponibilidad
+    + asignarFechaYMedico(fecha : LocalDate, medico : String) : void
+    + reservarSlot(indice : int) : void
+  }
+  class Slot <<ConcretePrototype>> {
+    - horaInicio : LocalTime
+    - horaFin : LocalTime
+    - disponible : boolean
+    + clonar() : Slot
+  }
+  class CitaReprogramable <<ConcretePrototype>> {
+    - id : String
+    - especialidad : String
+    - sucursal : String
+    - medico : String
+    - fechaHora : LocalDateTime
+    - estado : String
+    - numeroRecibo : String
+    - reprogramacionesPaciente : int
+    - CitaReprogramable(origen : CitaReprogramable)
+    + clonar() : CitaReprogramable
+  }
+}
+
+DisponibilidadServicio --> RegistroPlantillas
+DisponibilidadServicio ..> CitaReprogramable : clona antes de validar
+RegistroPlantillas "1" *--> "*" Prototipo : plantillas
+BloqueDisponibilidad ..|> Prototipo : T = BloqueDisponibilidad
+Slot ..|> Prototipo : T = Slot
+CitaReprogramable ..|> Prototipo : T = CitaReprogramable
+BloqueDisponibilidad "1" *--> "*" Slot : copia profunda
+@enduml
