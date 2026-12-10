@@ -8,7 +8,7 @@ Documentación de los **3 patrones de diseño** aplicados funcionalmente al proy
 1. **Builder (Creacional)** — `01_Builder/`
    - `Patron_01_Builder_AgendaMed.pdf` / `.md`
    - `builder_agendamed.puml` y `builder_agendamed.png`
-   - Trazabilidad: `RF-CIT-02`, `RF-CIT-03`, `RF-CIT-04`, `RNF-06`.
+   - Trazabilidad: `RF-CIT-01`, `RF-CIT-02`, `RF-CIT-03`, `RF-CIT-04`, `RNF-06`.
 2. **Prototype (Creacional)** — `02_Prototype/`
    - `Patron_02_Prototype_AgendaMed.pdf` / `.md`
    - `prototype_agendamed.puml` y `prototype_agendamed.png`

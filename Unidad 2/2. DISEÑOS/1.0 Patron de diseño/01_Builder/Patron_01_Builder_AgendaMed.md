@@ -12,7 +12,8 @@
 
 | ID SRS | Requisito | Problema de negocio | Regla aplicada por el Builder |
 | :--- | :--- | :--- | :--- |
-| **RF-CIT-02** | Pre-reservar Cita | `P-003` Sobrecarga recepcionista | Bloquea el slot 10 min (`PRE_RESERVADA`), exige que falten > 2 h para el inicio. |
+| **RF-CIT-01** | Buscar Disponibilidad | `P-003` Sobrecarga recepcionista | En el portal no se ofrecen slots que inicien en menos de 2 h. El Builder lo vuelve a comprobar al crear la pre-reserva. |
+| **RF-CIT-02** | Pre-reservar Cita | `P-003` Sobrecarga recepcionista | Bloquea el slot 10 min y crea la cita en `PRE_RESERVADA`. |
 | **RF-CIT-03** | Agendar Cita por Recepción | `P-003`, `P-010` | Crea la cita directo en `PENDIENTE_PAGO`, sin bloqueo de 10 min y con anotación `"Agendada por: Recepcionista [nombre]"`. |
 | **RF-CIT-04** | Agendar Walk-in | `P-005` Atención sin cita en Sangolquí | Solo permite sucursal con indicador `atiendeWalkIn = true` (Sangolquí), únicamente para el día en curso, estado `CONFIRMADA` y asistencia confirmada. |
 | **RNF-06** | Integridad y máquina de estados | `P-010` Errores manuales | Ninguna `Cita` se crea en estado inválido ni con campos obligatorios vacíos; el objeto nace inmutable y validado. |
