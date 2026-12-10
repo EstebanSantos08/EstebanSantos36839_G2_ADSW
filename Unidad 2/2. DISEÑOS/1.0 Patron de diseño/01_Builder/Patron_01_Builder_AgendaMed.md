@@ -39,54 +39,90 @@ Con un constructor tradicional sería fácil mezclar parámetros o crear una cit
 ```plantuml
 @startuml builder_agendamed
 skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
+skinparam shadowing false
 skinparam class {
   BorderColor #2B4C7E
-  BackgroundColor<<Director>> #DCEBFA
-  BackgroundColor<<Builder>> #DCEBFA
-  BackgroundColor<<ConcreteBuilder>> #DCEBFA
-  BackgroundColor<<Product>> #DCEBFA
+  BackgroundColor #DCEBFA
 }
-package presentacion {
-  class AgendaMedUI { - servicio : CitaServicio; + mostrarMenu() : void }
+
+class CitaServicio <<Cliente>> {
+  - repositorio : CitaRepositorio
+  - director : DirectorCita
+  + crearPreReservaWeb(id, cedula, paciente, sucursal, especialidad, medico, tipoVisita, fechaHora, tarifa) : Cita
+  + crearCitaRecepcion(id, cedula, paciente, sucursal, especialidad, medico, tipoVisita, fechaHora, tarifa, recepcionista) : Cita
+  + crearCitaWalkIn(id, cedula, paciente, sucursal, atiendeWalkIn, especialidad, medico, fechaHora, tarifa, recepcionista) : Cita
+  + listarCitas() : List<Cita>
 }
-package servicio {
-  class CitaServicio <<Cliente>> {
-    - repositorio : CitaRepositorio
-    - director : DirectorCita
-    + crearPreReservaWeb(...) : Cita
-    + crearCitaRecepcion(...) : Cita
-    + crearCitaWalkIn(...) : Cita
-  }
+
+class DirectorCita <<Director>> {
+  - builder : CitaBuilder
+  + construirPreReservaWeb(...) : Cita
+  + construirCitaRecepcion(...) : Cita
+  + construirWalkIn(...) : Cita
 }
-package builder {
-  class DirectorCita <<Director>> {
-    - builder : CitaBuilder
-    + construirPreReservaWeb(...) : Cita
-    + construirCitaRecepcion(...) : Cita
-    + construirWalkIn(...) : Cita
-  }
-  interface CitaBuilder <<Builder>> {
-    + reiniciar() : CitaBuilder
-    + conPaciente(...) : CitaBuilder
-    + conUbicacion(...) : CitaBuilder
-    + conDetalleClinico(...) : CitaBuilder
-    + conFechaHora(...) : CitaBuilder
-    + conTarifa(...) : CitaBuilder
-    + conEstadoInicial(...) : CitaBuilder
-    + construir() : Cita
-  }
+
+interface CitaBuilder <<Builder>> {
+  + reiniciar() : CitaBuilder
+  + conId(id : String) : CitaBuilder
+  + conPaciente(cedula : String, nombre : String) : CitaBuilder
+  + conUbicacion(sucursal : String, atiendeWalkIn : boolean) : CitaBuilder
+  + conDetalleClinico(especialidad : String, medico : String, tipoVisita : String) : CitaBuilder
+  + conFechaHora(fechaHora : LocalDateTime) : CitaBuilder
+  + conTarifa(tarifa : double) : CitaBuilder
+  + conEstadoInicial(estado : EstadoCita) : CitaBuilder
+  + conExpiracionPreReserva(minutos : int) : CitaBuilder
+  + conAnotacionRecepcion(recepcionista : String) : CitaBuilder
+  + conAsistenciaConfirmada(confirmada : boolean) : CitaBuilder
+  + construir() : Cita
 }
-package modelo {
-  class Cita <<Product>> { - Cita(b : Builder) }
-  class "Cita.Builder" as CitaBuilderConcreto <<ConcreteBuilder>> { + construir() : Cita }
+
+class "Cita.Builder" as CitaBuilderConcreto <<ConcreteBuilder>> {
+  + construir() : Cita
 }
-AgendaMedUI --> CitaServicio
+
+class Cita <<Product>> {
+  - id : String {readOnly}
+  - cedulaPaciente : String {readOnly}
+  - nombrePaciente : String {readOnly}
+  - sucursal : String {readOnly}
+  - especialidad : String {readOnly}
+  - medico : String {readOnly}
+  - tipoVisita : String {readOnly}
+  - fechaHora : LocalDateTime {readOnly}
+  - tarifa : double {readOnly}
+  - estado : EstadoCita {readOnly}
+  - expiraEn : LocalDateTime {readOnly}
+  - anotacionOrigen : String {readOnly}
+  - asistenciaConfirmada : boolean {readOnly}
+  - Cita(b : Builder)
+  + getters()
+}
+
+enum EstadoCita {
+  PRE_RESERVADA
+  PENDIENTE_PAGO
+  CONFIRMADA
+  EXPIRADA
+  CANCELADA
+  CANCELADA_CENTRO
+  ATENDIDA
+  AUSENTE
+}
+
+class CitaRepositorio {
+  - citas : Map<String, Cita>
+  + guardar(cita : Cita) : void
+  + buscarPorId(id : String) : Optional<Cita>
+  + listar() : List<Cita>
+}
+
 CitaServicio --> DirectorCita
+CitaServicio --> CitaRepositorio
 DirectorCita --> CitaBuilder
 CitaBuilderConcreto ..|> CitaBuilder
 CitaBuilderConcreto ..> Cita : <<create>>
 Cita +-- CitaBuilderConcreto
+Cita --> EstadoCita
 @enduml
 ```
 

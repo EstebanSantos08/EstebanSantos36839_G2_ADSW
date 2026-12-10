@@ -32,42 +32,76 @@
 ```plantuml
 @startuml prototype_agendamed
 skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
+skinparam shadowing false
 skinparam class {
   BorderColor #2B4C7E
-  BackgroundColor<<Prototype>> #DCEBFA
-  BackgroundColor<<ConcretePrototype>> #DCEBFA
-  BackgroundColor<<Registro>> #DCEBFA
+  BackgroundColor #DCEBFA
 }
-package servicio {
-  class DisponibilidadServicio <<Cliente>> {
-    - registro : RegistroPlantillas<BloqueDisponibilidad>
-    + generarBloquesRecurrentes(...) : List<BloqueDisponibilidad>
-    + reprogramarCitaSegura(...) : CitaReprogramable
-  }
+
+class DisponibilidadServicio <<Cliente>> {
+  - registro : RegistroPlantillas<BloqueDisponibilidad>
+  + generarBloquesRecurrentes(clavePlantilla : String, medico : String, fechaInicio : LocalDate, semanas : int) : List<BloqueDisponibilidad>
+  + reprogramarCitaSegura(original : CitaReprogramable, nuevaFecha : LocalDateTime, nuevoMedico : String, nuevaSucursal : String) : CitaReprogramable
 }
-package prototipo {
-  interface "Prototipo<T>" as Prototipo <<Prototype>> { + clonar() : T }
-  class "RegistroPlantillas<T>" as RegistroPlantillas <<Registro>> {
-    - plantillas : Map<String, Prototipo<T>>
-    + registrar(clave, prototipo) : void
-    + obtenerClon(clave) : T
-  }
+
+class "RegistroPlantillas<T>" as RegistroPlantillas <<Registro>> {
+  - plantillas : Map<String, Prototipo<T>>
+  + registrar(clave : String, prototipo : Prototipo<T>) : void
+  + obtenerClon(clave : String) : T
+  + claves() : Set<String>
 }
-package modelo {
-  class BloqueDisponibilidad <<ConcretePrototype>> {
-    - slots : List<Slot>
-    + clonar() : BloqueDisponibilidad
-  }
-  class Slot <<ConcretePrototype>> { + clonar() : Slot }
-  class CitaReprogramable <<ConcretePrototype>> { + clonar() : CitaReprogramable }
+
+interface "Prototipo<T>" as Prototipo <<Prototype>> {
+  + clonar() : T
 }
+
+class BloqueDisponibilidad <<ConcretePrototype>> {
+  - idBloque : String
+  - sucursal : String
+  - consultorio : String
+  - especialidad : String
+  - medico : String
+  - fecha : LocalDate
+  - horaInicio : LocalTime
+  - horaFin : LocalTime
+  - duracionSlotMin : int
+  - slots : List<Slot>
+  - BloqueDisponibilidad(origen : BloqueDisponibilidad)
+  + clonar() : BloqueDisponibilidad
+  + asignarInstancia(nuevoId : String, nuevoMedico : String, nuevaFecha : LocalDate) : void
+  + reservarSlot(indice : int) : void
+}
+
+class Slot <<ConcretePrototype>> {
+  - horaInicio : LocalTime
+  - horaFin : LocalTime
+  - disponible : boolean
+  - Slot(origen : Slot)
+  + clonar() : Slot
+  + setDisponible(disponible : boolean) : void
+}
+
+class CitaReprogramable <<ConcretePrototype>> {
+  - id : String
+  - especialidad : String
+  - sucursal : String
+  - medico : String
+  - fechaHora : LocalDateTime
+  - estado : String
+  - numeroRecibo : String
+  - reprogramacionesPaciente : int
+  - CitaReprogramable(origen : CitaReprogramable)
+  + clonar() : CitaReprogramable
+  + aplicarCambio(nuevaFecha : LocalDateTime, nuevoMedico : String, nuevaSucursal : String) : void
+}
+
 DisponibilidadServicio --> RegistroPlantillas
-RegistroPlantillas "1" *--> "*" Prototipo : plantillas
+DisponibilidadServicio ..> CitaReprogramable : clona antes de validar
+RegistroPlantillas "1" *-- "*" Prototipo : plantillas
 BloqueDisponibilidad ..|> Prototipo
 Slot ..|> Prototipo
 CitaReprogramable ..|> Prototipo
-BloqueDisponibilidad "1" *--> "*" Slot : copia profunda
+BloqueDisponibilidad "1" *-- "*" Slot : copia profunda
 @enduml
 ```
 

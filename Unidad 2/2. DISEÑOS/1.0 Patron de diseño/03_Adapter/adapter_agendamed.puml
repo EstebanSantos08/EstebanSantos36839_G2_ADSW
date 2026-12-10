@@ -1,67 +1,78 @@
 @startuml adapter_agendamed
 skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
+skinparam shadowing false
 skinparam class {
   BorderColor #2B4C7E
-  BackgroundColor<<Target>> #DCEBFA
-  BackgroundColor<<Adapter>> #DCEBFA
-  BackgroundColor<<Adaptee>> #DCEBFA
+  BackgroundColor #DCEBFA
 }
 
-package servicio {
-  class PagoNotificacionServicio <<Client>> {
-    - pasarela : PasarelaPago
-    - notificadores : List<Notificador>
-    + cobrarCitaEnLinea(idCita : String, montoUsd : double, tokenTarjeta : String, correo : String, celular : String) : ResultadoPago
-    + procesarReembolsoEnLinea(codigoAutorizacion : String, montoUsd : double, correo : String) : boolean
-  }
+class PagoNotificacionServicio <<Client>> {
+  - pasarela : PasarelaPago
+  - email : Notificador
+  - sms : Notificador
+  + cobrarYNotificar(idCita : String, montoUsd : double, tokenTarjeta : String, correoPaciente : String, celularPaciente : String) : ResultadoPago
+  + procesarReembolso(codigoAutorizacion : String, montoUsd : double, correoPaciente : String) : boolean
 }
 
-package objetivo {
-  interface PasarelaPago <<Target>> {
-    + cobrar(idCita : String, montoUsd : double, tokenTarjeta : String) : ResultadoPago
-    + reversar(codigoAutorizacion : String, montoUsd : double) : boolean
-  }
-  interface Notificador <<Target>> {
-    + enviar(destino : String, asunto : String, mensaje : String) : boolean
-  }
+interface PasarelaPago <<Target>> {
+  + cobrar(idCita : String, montoUsd : double, tokenTarjeta : String) : ResultadoPago
+  + reversar(codigoAutorizacion : String, montoUsd : double) : boolean
 }
 
-package adaptador {
-  class PasarelaPagoAdapter <<Adapter>> {
-    - apiExterna : ApiPasarelaPCI
-    + cobrar(idCita : String, montoUsd : double, tokenTarjeta : String) : ResultadoPago
-    + reversar(codigoAutorizacion : String, montoUsd : double) : boolean
-  }
-  class EmailAdapter <<Adapter>> {
-    - proveedorEmail : ProveedorEmailExterno
-    + enviar(destino : String, asunto : String, mensaje : String) : boolean
-  }
-  class SmsAdapter <<Adapter>> {
-    - proveedorSms : ProveedorSmsExterno
-    + enviar(destino : String, asunto : String, mensaje : String) : boolean
-  }
+interface Notificador <<Target>> {
+  + getCanal() : String
+  + enviar(destino : String, asunto : String, mensaje : String) : boolean
 }
 
-package externo {
-  class ApiPasarelaPCI <<Adaptee>> {
-    + executeChargeCents(ref : String, cents : int, pciToken : String) : String
-    + executeRefundCents(authCode : String, cents : int) : int
-  }
-  class ProveedorEmailExterno <<Adaptee>> {
-    + sendSmtpMessage(to : String, subject : String, htmlBody : String) : int
-  }
-  class ProveedorSmsExterno <<Adaptee>> {
-    + dispatchSms(phoneE164 : String, shortText : String) : String
-  }
+class ResultadoPago {
+  - aprobado : boolean
+  - codigoAutorizacion : String
+  - marcaTarjeta : String
+  - ultimos4Digitos : String
+  - mensaje : String
+  + isAprobado() : boolean
+  + getCodigoAutorizacion() : String
+  + getMensaje() : String
+}
+
+class PasarelaPagoAdapter <<Adapter>> {
+  - apiExterna : ApiPasarelaPCI
+  + cobrar(idCita : String, montoUsd : double, tokenTarjeta : String) : ResultadoPago
+  + reversar(codigoAutorizacion : String, montoUsd : double) : boolean
+}
+
+class EmailAdapter <<Adapter>> {
+  - proveedor : ProveedorEmailExterno
+  + getCanal() : String
+  + enviar(destino : String, asunto : String, mensaje : String) : boolean
+}
+
+class SmsAdapter <<Adapter>> {
+  - proveedor : ProveedorSmsExterno
+  + getCanal() : String
+  + enviar(destino : String, asunto : String, mensaje : String) : boolean
+}
+
+class ApiPasarelaPCI <<Adaptee>> {
+  + executeChargeCents(reference : String, amountCents : int, pciToken : String) : String
+  + executeRefundCents(authCode : String, amountCents : int) : int
+}
+
+class ProveedorEmailExterno <<Adaptee>> {
+  + sendSmtpMessage(to : String, subject : String, htmlBody : String) : int
+}
+
+class ProveedorSmsExterno <<Adaptee>> {
+  + dispatchSms(phoneE164 : String, shortText : String) : String
 }
 
 PagoNotificacionServicio --> PasarelaPago
 PagoNotificacionServicio --> Notificador
+PasarelaPago ..> ResultadoPago : devuelve
 PasarelaPagoAdapter ..|> PasarelaPago
-PasarelaPagoAdapter --> ApiPasarelaPCI : traduce USD <-> centavos
+PasarelaPagoAdapter --> ApiPasarelaPCI : USD a centavos
 EmailAdapter ..|> Notificador
 EmailAdapter --> ProveedorEmailExterno : delega
 SmsAdapter ..|> Notificador
-SmsAdapter --> ProveedorSmsExterno : adapta 09... -> +593...
+SmsAdapter --> ProveedorSmsExterno : 09... a +593...
 @enduml
