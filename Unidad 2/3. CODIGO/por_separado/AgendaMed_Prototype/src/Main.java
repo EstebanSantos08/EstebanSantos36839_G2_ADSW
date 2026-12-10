@@ -1,9 +1,12 @@
+import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import modelo.BloqueDisponibilidad;
 import modelo.CitaReprogramable;
+import presentacion.VentanaPrototype;
 import prototipo.RegistroPlantillas;
 import servicio.DisponibilidadServicio;
 
@@ -14,42 +17,43 @@ public class Main {
             "PLANTILLA", "Matriz Sur", "CON-03", "Cardiologia",
             "Por asignar", LocalDate.now(), LocalTime.of(8, 0), LocalTime.of(10, 0), 30
         ));
+        registro.registrar("ARCADIA_TARDE_20M", new BloqueDisponibilidad(
+            "PLANTILLA", "La Arcadia", "CON-01", "Medicina General",
+            "Por asignar", LocalDate.now(), LocalTime.of(14, 0), LocalTime.of(15, 20), 20
+        ));
 
         DisponibilidadServicio servicio = new DisponibilidadServicio(registro);
 
-        System.out.println("=== AGENDAMED RENACER - PATRON PROTOTYPE (RF-DIS-01, RF-DIS-02, RF-CIT-06) ===");
-
-        // 1. RF-DIS-01: Clonar jornada para 3 semanas consecutivas
-        List<BloqueDisponibilidad> bloques = servicio.generarBloquesRecurrentes(
-            "MATRIZ_MANANA_30M", "Dr. Carlos Perez", LocalDate.now().plusDays(1), 3
-        );
-        // Reservamos el primer slot de la semana 1 y verificamos que semana 2 y 3 siguen LIBRES (copia profunda)
-        bloques.get(0).reservarSlot(0);
-        for (BloqueDisponibilidad b : bloques) {
-            System.out.println("[BLOQUE] " + b);
+        if (args.length > 0 && "--cli".equalsIgnoreCase(args[0])) {
+            ejecutarPruebasCLI(servicio);
+            return;
         }
 
-        // 2. RF-CIT-06: Reprogramacion segura sobre clon conservando estado y recibo
-        CitaReprogramable original = new CitaReprogramable(
-            "CIT-010", "Cardiologia", "Matriz Sur", "Dr. Carlos Perez",
-            LocalDateTime.now().plusDays(2).withHour(8).withMinute(0),
-            "CONFIRMADA", "REC-2026-000142", 1
-        );
-        CitaReprogramable reprogramada = servicio.reprogramarCitaSegura(
-            original, LocalDateTime.now().plusDays(5).withHour(9).withMinute(30),
-            "Dra. Elena Mora", "La Arcadia"
-        );
-        System.out.println("[ORIGINAL INTACTA] " + original);
-        System.out.println("[REPROGRAMADA]     " + reprogramada);
+        SwingUtilities.invokeLater(() -> {
+            try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); } catch (Exception ignored) {}
+            new VentanaPrototype(servicio).setVisible(true);
+        });
+    }
 
-        // 3. Intento de 3ra reprogramacion (rechazado por RF-CIT-06)
+    private static void ejecutarPruebasCLI(DisponibilidadServicio servicio) {
+        LocalDate manana = LocalDate.now().plusDays(1);
+        if (manana.getDayOfWeek() == DayOfWeek.SUNDAY) manana = manana.plusDays(1);
+        System.out.println("=== PRUEBAS VALIDACIONES PROTOTYPE (RF-DIS-01/02 + RF-CIT-06) ===");
+        List<BloqueDisponibilidad> bloques = servicio.generarBloquesRecurrentes("MATRIZ_MANANA_30M", "Dr. Carlos Perez", manana, 2);
+        bloques.get(0).reservarSlot(0);
+        System.out.println("[OK COPIA PROFUNDA] B1[0] libre=" + bloques.get(0).getSlots().get(0).isDisponible()
+            + " | B2[0] libre=" + bloques.get(1).getSlots().get(0).isDisponible());
         try {
-            servicio.reprogramarCitaSegura(
-                reprogramada, LocalDateTime.now().plusDays(7).withHour(10).withMinute(0),
-                "Dr. Carlos Perez", "Matriz Sur"
-            );
-        } catch (IllegalArgumentException ex) {
-            System.out.println("[VALIDACION RF-CIT-06] Rechazado correctamente: " + ex.getMessage());
+            servicio.validarEliminacionBloque(bloques.get(0));
+        } catch (IllegalStateException e) {
+            System.out.println("[OK RF-DIS-02] " + e.getMessage());
+        }
+        CitaReprogramable c = new CitaReprogramable("CIT-010", "Cardiologia", "Matriz Sur", "Dr. Carlos Perez",
+            manana.plusDays(1).atTime(9, 0), "CONFIRMADA", "REC-2026-000142", 2);
+        try {
+            servicio.reprogramarCitaSegura(c, manana.plusDays(3).atTime(10, 0), "Dra. Elena Mora", "La Arcadia");
+        } catch (IllegalArgumentException e) {
+            System.out.println("[OK RF-CIT-06] " + e.getMessage());
         }
     }
 }

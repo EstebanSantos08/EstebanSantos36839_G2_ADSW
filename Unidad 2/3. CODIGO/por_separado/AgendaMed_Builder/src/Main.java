@@ -1,6 +1,11 @@
 import builder.DirectorCita;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import modelo.Cita;
+import presentacion.VentanaBuilder;
 import repositorio.CitaRepositorio;
 import servicio.CitaServicio;
 
@@ -11,40 +16,40 @@ public class Main {
             new DirectorCita(new Cita.Builder())
         );
 
-        System.out.println("=== AGENDAMED RENACER - PATRON BUILDER (RF-CIT-02, RF-CIT-03, RF-CIT-04) ===");
+        if (args.length > 0 && "--cli".equalsIgnoreCase(args[0])) {
+            ejecutarPruebasCLI(servicio);
+            return;
+        }
 
-        // 1. RF-CIT-02: Pre-reserva web (bloqueo 10 min, > 2h anticipacion)
-        Cita c1 = servicio.crearPreReservaWeb(
-            "CIT-001", "1723456789", "Ana Torres", "Matriz Sur",
-            "Cardiologia", "Dr. Carlos Perez", "Primera consulta",
-            LocalDateTime.now().plusDays(1).withHour(10).withMinute(0), 35.00
-        );
+        SwingUtilities.invokeLater(() -> {
+            try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); } catch (Exception ignored) {}
+            new VentanaBuilder(servicio).setVisible(true);
+        });
+    }
+
+    private static void ejecutarPruebasCLI(CitaServicio servicio) {
+        LocalDate manana = LocalDate.now().plusDays(1);
+        if (manana.getDayOfWeek() == DayOfWeek.SUNDAY) manana = manana.plusDays(1);
+
+        System.out.println("=== PRUEBAS VALIDACIONES BUILDER (MODULO 10 + RF-CFG-05 + RNF-04) ===");
+        Cita c1 = servicio.crearPreReservaWeb("CIT-001", "1710034065", "Ana Torres", "Matriz Sur",
+            "Cardiologia", "Dr. Carlos Perez", "Primera consulta", manana.atTime(10, 0), 35.00);
         System.out.println("[OK RF-CIT-02] " + c1);
 
-        // 2. RF-CIT-03: Agendamiento por Recepcion (PENDIENTE_PAGO)
-        Cita c2 = servicio.crearCitaRecepcion(
-            "CIT-002", "1712345678", "Luis Mena", "La Arcadia",
-            "Medicina General", "Dra. Maria Gomez", "Control",
-            LocalDateTime.now().plusHours(1), 20.00, "Andrea Ruiz"
-        );
-        System.out.println("[OK RF-CIT-03] " + c2);
-
-        // 3. RF-CIT-04: Walk-in valido en Sangolqui (dia actual)
-        Cita c3 = servicio.crearCitaWalkIn(
-            "CIT-003", "1798765432", "Carla Diaz", "Sangolqui", true,
-            "Pediatria", "Dr. Jorge Vela",
-            LocalDateTime.now().plusMinutes(20), 25.00, "Andrea Ruiz"
-        );
-        System.out.println("[OK RF-CIT-04] " + c3);
-
-        // 4. Validacion centralizada: intento de Walk-in en sucursal no habilitada
+        // Cedula invalida Modulo 10
         try {
-            servicio.crearCitaWalkIn(
-                "CIT-004", "1798765432", "Pedro Mora", "Matriz Sur", false,
-                "Pediatria", "Dr. Jorge Vela", LocalDateTime.now().plusMinutes(30), 25.00, "Andrea Ruiz"
-            );
-        } catch (IllegalArgumentException ex) {
-            System.out.println("[VALIDACION BUILDER] Rechazado correctamente: " + ex.getMessage());
+            servicio.crearPreReservaWeb("CIT-002", "1710034069", "Mal Cedula", "Matriz Sur",
+                "Cardiologia", "Dr. Carlos Perez", "Control", manana.atTime(11, 0), 35.00);
+        } catch (IllegalArgumentException e) {
+            System.out.println("[OK MOD-10] " + e.getMessage());
+        }
+
+        // Doble reserva mismo medico/hora (RNF-04)
+        try {
+            servicio.crearCitaRecepcion("CIT-003", "1710034065", "Otro Paciente", "Matriz Sur",
+                "Cardiologia", "Dr. Carlos Perez", "Control", manana.atTime(10, 0), 35.00, "Andrea Ruiz");
+        } catch (IllegalStateException e) {
+            System.out.println("[OK RNF-04] " + e.getMessage());
         }
     }
 }

@@ -1,24 +1,25 @@
-# 3. Código — Unidad 2 (AgendaMed Renacer)
+# 3. Código — Unidad 2 (AgendaMed Renacer · Interfaz Gráfica Java Swing)
 
-Implementación funcional en **Java (JDK 17+)** de los 3 patrones de diseño trabajados (**Builder**, **Prototype** y **Adapter**) aplicados directamente a los requisitos del SRS de **AgendaMed Renacer v4.0**.
+Implementación funcional en **Java (JDK 17+ / Swing)** con **interfaz gráfica** y **validaciones completas del SRS v4.0 (`SRS_PROPUESTA_1`)** para los 3 patrones (**Builder**, **Prototype** y **Adapter**).
 
-Se ofrecen **dos modalidades** para facilitar tanto el estudio individual como la demostración en vivo:
+## Validaciones implementadas según el SRS
+- **Cédula ecuatoriana (Algoritmo Módulo 10)** — `RF-PAC-01`, `RF-SIS-04`, `RF-CFG-04`
+- **Horario global de la clínica** (Lun–Vie 08:00–18:00, Sáb 08:00–14:00, Dom cerrado) — `RF-CFG-05`
+- **Tarifa > 0 con máximo 2 decimales** — `RF-CFG-03`
+- **Antelación web (> 2 h, máx. 60 días)** y **Walk-in exclusivo de Sangolquí y día actual** — `RF-CIT-01`, `RF-CIT-04`
+- **Control de doble reserva (mismo médico/hora)** y **límite de 2 citas `PENDIENTE_PAGO`** — `RNF-04`, `RF-CIT-02/03`
+- **Recurrencia 1–12 semanas, copia profunda de slots y protección de bloques con reservas** — `RF-DIS-01`, `RF-DIS-02`
+- **Reprogramación segura sobre clon (>= 4 h, máx. 2 veces, conservando estado y recibo)** — `RF-CIT-06`
+- **Pagos PCI DSS sin doble cobro, reembolso único 100%, correo válido y celular `09XXXXXXXX` → `+593`** — `RF-PAG-01/04`, `RF-CIT-08`
 
-## Opción A: Proyectos por separado (`por_separado/`)
-1. **`AgendaMed_Builder`** — Creación validada de citas en los 3 flujos del SRS (`RF-CIT-02` Pre-reserva web, `RF-CIT-03` Recepción, `RF-CIT-04` Walk-in Sangolquí, `RNF-06`).
-2. **`AgendaMed_Prototype`** — Clonación profunda de bloques recurrentes de disponibilidad médica (`RF-DIS-01`, `RF-DIS-02`) y reprogramación segura de citas (`RF-CIT-06`).
-3. **`AgendaMed_Adapter`** — Integración desacoplada con Pasarela PCI DSS (`RF-PAG-01`, `RF-PAG-04`) y proveedores de Correo/SMS (`RF-CIT-08`, `RF-DIS-05`, reemplazando WhatsApp bloqueado `P-006`).
+## Modalidades disponibles
+- **`por_separado/`**: 3 proyectos independientes con su propia ventana Swing (`VentanaBuilder`, `VentanaPrototype`, `VentanaAdapter`).
+- **`integrado/AgendaMed_Integrado/`**: 1 aplicación Swing con 4 pestañas que integra los 3 patrones en un flujo real completo.
 
-## Opción B: Proyecto integrado (`integrado/AgendaMed_Integrado/`)
-Demuestra cómo **Prototype + Builder + Adapter** colaboran en un flujo real completo:
-1. Clonar disponibilidad semanal del médico (`Prototype`).
-2. Construir y validar la cita (`Builder`).
-3. Cobrar vía pasarela PCI DSS y notificar por Correo y SMS (`Adapter`).
-4. Reprogramar de forma atómica conservando estado y recibo (`Prototype`).
-
-## Cómo compilar y ejecutar (ejemplo en PowerShell)
+## Cómo compilar y ejecutar (interfaz gráfica)
 ```powershell
 cd "integrado\AgendaMed_Integrado"
 javac -encoding UTF-8 -d bin (Get-ChildItem -Recurse src -Filter *.java | ForEach-Object FullName)
 java -cp bin Main
 ```
+*(Para ejecutar pruebas rápidas por consola sin abrir ventana: `java -cp bin Main --cli`)*

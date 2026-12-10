@@ -4,10 +4,11 @@ import builder.CitaBuilder;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import validacion.ValidadorSRS;
 
 /**
  * Producto inmutable del patron Builder.
- * Concentra las reglas del SRS (RF-CIT-02, RF-CIT-03, RF-CIT-04, RNF-06) en Builder.construir().
+ * Concentra las reglas del SRS (RF-CIT-01..04, RF-CFG-03/05, RF-PAC-01, RNF-06) en Builder.construir().
  */
 public final class Cita {
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -50,6 +51,7 @@ public final class Cita {
     public String getMedico() { return medico; }
     public String getTipoVisita() { return tipoVisita; }
     public LocalDateTime getFechaHora() { return fechaHora; }
+    public String getFechaHoraFormateada() { return fechaHora.format(FMT); }
     public double getTarifa() { return tarifa; }
     public EstadoCita getEstado() { return estado; }
     public LocalDateTime getExpiraEn() { return expiraEn; }
@@ -67,115 +69,54 @@ public final class Cita {
         );
     }
 
-    /**
-     * ConcreteBuilder anidado: unico autorizado a invocar el constructor privado de Cita.
-     */
     public static class Builder implements CitaBuilder {
-        private String id;
-        private String cedulaPaciente;
-        private String nombrePaciente;
-        private String sucursal;
-        private boolean atiendeWalkIn;
-        private String especialidad;
-        private String medico;
-        private String tipoVisita;
-        private LocalDateTime fechaHora;
+        private String id, cedulaPaciente, nombrePaciente, sucursal, especialidad, medico, tipoVisita, anotacionOrigen;
+        private boolean atiendeWalkIn, asistenciaConfirmada;
+        private LocalDateTime fechaHora, expiraEn;
         private double tarifa;
         private EstadoCita estado;
-        private LocalDateTime expiraEn;
-        private String anotacionOrigen;
-        private boolean asistenciaConfirmada;
 
         @Override
         public CitaBuilder reiniciar() {
-            this.id = null;
-            this.cedulaPaciente = null;
-            this.nombrePaciente = null;
-            this.sucursal = null;
-            this.atiendeWalkIn = false;
-            this.especialidad = null;
-            this.medico = null;
-            this.tipoVisita = null;
-            this.fechaHora = null;
-            this.tarifa = 0.0;
-            this.estado = null;
-            this.expiraEn = null;
-            this.anotacionOrigen = null;
-            this.asistenciaConfirmada = false;
+            id = cedulaPaciente = nombrePaciente = sucursal = especialidad = medico = tipoVisita = anotacionOrigen = null;
+            atiendeWalkIn = asistenciaConfirmada = false;
+            fechaHora = expiraEn = null;
+            tarifa = 0.0;
+            estado = null;
             return this;
         }
 
-        @Override
-        public CitaBuilder conId(String id) { this.id = id; return this; }
-
-        @Override
-        public CitaBuilder conPaciente(String cedula, String nombre) {
-            this.cedulaPaciente = cedula;
-            this.nombrePaciente = nombre;
-            return this;
-        }
-
-        @Override
-        public CitaBuilder conUbicacion(String sucursal, boolean atiendeWalkIn) {
-            this.sucursal = sucursal;
-            this.atiendeWalkIn = atiendeWalkIn;
-            return this;
-        }
-
-        @Override
-        public CitaBuilder conDetalleClinico(String especialidad, String medico, String tipoVisita) {
-            this.especialidad = especialidad;
-            this.medico = medico;
-            this.tipoVisita = tipoVisita;
-            return this;
-        }
-
-        @Override
-        public CitaBuilder conFechaHora(LocalDateTime fechaHora) { this.fechaHora = fechaHora; return this; }
-
-        @Override
-        public CitaBuilder conTarifa(double tarifa) { this.tarifa = tarifa; return this; }
-
-        @Override
-        public CitaBuilder conEstadoInicial(EstadoCita estado) { this.estado = estado; return this; }
-
-        @Override
-        public CitaBuilder conExpiracionPreReserva(int minutos) {
-            this.expiraEn = LocalDateTime.now().plusMinutes(minutos);
-            return this;
-        }
-
-        @Override
-        public CitaBuilder conAnotacionRecepcion(String recepcionista) {
-            this.anotacionOrigen = "Agendada por: Recepcionista " + recepcionista;
-            return this;
-        }
-
-        @Override
-        public CitaBuilder conAsistenciaConfirmada(boolean confirmada) {
-            this.asistenciaConfirmada = confirmada;
-            return this;
-        }
+        @Override public CitaBuilder conId(String id) { this.id = id; return this; }
+        @Override public CitaBuilder conPaciente(String cedula, String nombre) { this.cedulaPaciente = cedula; this.nombrePaciente = nombre; return this; }
+        @Override public CitaBuilder conUbicacion(String sucursal, boolean atiendeWalkIn) { this.sucursal = sucursal; this.atiendeWalkIn = atiendeWalkIn; return this; }
+        @Override public CitaBuilder conDetalleClinico(String esp, String med, String tipo) { this.especialidad = esp; this.medico = med; this.tipoVisita = tipo; return this; }
+        @Override public CitaBuilder conFechaHora(LocalDateTime fh) { this.fechaHora = fh; return this; }
+        @Override public CitaBuilder conTarifa(double tarifa) { this.tarifa = tarifa; return this; }
+        @Override public CitaBuilder conEstadoInicial(EstadoCita estado) { this.estado = estado; return this; }
+        @Override public CitaBuilder conExpiracionPreReserva(int minutos) { this.expiraEn = LocalDateTime.now().plusMinutes(minutos); return this; }
+        @Override public CitaBuilder conAnotacionRecepcion(String rec) { this.anotacionOrigen = "Agendada por: Recepcionista " + rec; return this; }
+        @Override public CitaBuilder conAsistenciaConfirmada(boolean ok) { this.asistenciaConfirmada = ok; return this; }
 
         @Override
         public Cita construir() {
             if (id == null || id.isBlank()) throw new IllegalArgumentException("ID de cita obligatorio.");
-            if (cedulaPaciente == null || !cedulaPaciente.matches("\\d{10}")) {
-                throw new IllegalArgumentException("Cedula invalida: debe tener 10 digitos (RF-PAC-01).");
+            if (!ValidadorSRS.esCedulaEcuatorianaValida(cedulaPaciente)) {
+                throw new IllegalArgumentException("Cedula ecuatoriana invalida segun algoritmo Modulo 10 (RF-PAC-01).");
             }
-            if (nombrePaciente == null || nombrePaciente.isBlank()) {
-                throw new IllegalArgumentException("Nombre del paciente obligatorio.");
+            if (nombrePaciente == null || nombrePaciente.trim().length() < 3) {
+                throw new IllegalArgumentException("Nombre del paciente obligatorio (minimo 3 caracteres).");
             }
             if (sucursal == null || especialidad == null || medico == null || fechaHora == null) {
                 throw new IllegalArgumentException("Sucursal, especialidad, medico y fecha/hora son obligatorios.");
             }
-            if (tarifa <= 0) {
-                throw new IllegalArgumentException("La tarifa debe ser mayor a 0 USD (RF-CFG-03).");
-            }
+            ValidadorSRS.validarTarifa(tarifa);
+            ValidadorSRS.validarHorarioGlobal(fechaHora);
             if (estado == null) {
-                throw new IllegalArgumentException("Estado inicial de la cita obligatorio (RNF-06).");
+                throw new IllegalArgumentException("Estado inicial obligatorio (RNF-06).");
             }
-            // Regla RF-CIT-04: Walk-in solo en sucursales habilitadas (Sangolqui) y para hoy
+            if (fechaHora.isAfter(LocalDateTime.now().plusDays(60))) {
+                throw new IllegalArgumentException("La busqueda/agendamiento abarca maximo 60 dias (RF-CIT-01).");
+            }
             if ("Walk-in".equalsIgnoreCase(tipoVisita)) {
                 if (!atiendeWalkIn) {
                     throw new IllegalArgumentException("La sucursal " + sucursal + " no atiende walk-in (RF-CIT-04).");
@@ -184,7 +125,6 @@ public final class Cita {
                     throw new IllegalArgumentException("Un walk-in solo se agenda para el dia en curso (RF-CIT-04).");
                 }
             }
-            // Regla RF-CIT-01 / RF-CIT-02: Pre-reserva web requiere > 2 horas de anticipacion
             if (estado == EstadoCita.PRE_RESERVADA && fechaHora.isBefore(LocalDateTime.now().plusHours(2))) {
                 throw new IllegalArgumentException("En el portal del paciente no se ofrecen slots en menos de 2 horas (RF-CIT-01).");
             }
