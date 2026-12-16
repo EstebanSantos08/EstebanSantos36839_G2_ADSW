@@ -1,0 +1,26 @@
+@startuml
+title Diagrama de despliegue - AgendaMed Renacer
+skinparam defaultFontName Arial
+skinparam shadowing false
+node "Navegador del usuario\n(móvil o escritorio, desde 375 px)" as Nav {
+  artifact "Frontend web\n(HTML + Tailwind)" as FE
+}
+node "Balanceador de carga\n(HTTPS, TLS 1.3)" as LB
+node "Servidor de aplicaciones 1" as S1 {
+  artifact "agendamed.jar\n(Spring Boot 3, Java 17)" as J1
+}
+node "Servidor de aplicaciones 2\n(escalado horizontal, RNF-05)" as S2 {
+  artifact "agendamed.jar" as J2
+}
+database "PostgreSQL 16 primario" as DB1
+database "PostgreSQL 16 réplica\n(lectura / reportes)" as DB2
+cloud "Servicios externos\n(pasarela PCI DSS, SMTP, SMS)" as EXT
+Nav --> LB : HTTPS
+LB --> S1
+LB --> S2
+S1 --> DB1
+S2 --> DB1
+DB1 --> DB2 : replicación (RPO <= 15 min, RNF-03)
+S1 --> EXT
+S2 --> EXT
+@enduml

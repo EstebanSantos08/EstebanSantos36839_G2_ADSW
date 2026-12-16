@@ -1,0 +1,36 @@
+@startuml
+title Arquitectura en capas - AgendaMed Renacer (monolito modular)
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #FCE4FA
+  BorderColor #8E1F86
+}
+actor "Paciente" as P
+actor "Recepcionista" as R
+actor "Médico" as M
+actor "Administrador /\nDirector General" as A
+
+rectangle "Capa de presentación\n(HTML + Tailwind CSS, SPA por rol)" as UI
+rectangle "API REST (Spring Web)\nControladores por módulo + filtro JWT (RNF-10, RNF-11)" as API
+rectangle "Capa de aplicación\nServicios: CitaServicio, PagoServicio, DisponibilidadServicio,\nPacienteServicio, ConfiguracionServicio, ReporteServicio, SeguridadServicio" as APP
+rectangle "Capa de dominio\nEntidades, máquina de estados de la cita (RNF-06),\nCitaBuilder / DirectorCita, Prototipo, reglas del SRS" as DOM
+rectangle "Capa de infraestructura\nRepositorios JPA, PasarelaPagoAdapter, EmailAdapter, SmsAdapter,\nplanificador de recordatorios, auditoría" as INF
+database "PostgreSQL 16\n(réplica de lectura para reportes)" as DB
+cloud "Pasarela de pagos\nPCI DSS" as PG
+cloud "Proveedor de correo\n(SMTP)" as SMTP
+cloud "Proveedor de SMS" as SMS
+
+P --> UI
+R --> UI
+M --> UI
+A --> UI
+UI --> API : HTTPS / TLS 1.3 + JSON
+API --> APP
+APP --> DOM
+APP --> INF
+INF --> DB : JDBC (transacciones ACID)
+INF --> PG : Adapter
+INF --> SMTP : Adapter
+INF --> SMS : Adapter
+@enduml

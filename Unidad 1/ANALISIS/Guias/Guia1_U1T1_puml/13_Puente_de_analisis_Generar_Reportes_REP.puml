@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+title Puente de análisis - Generar Reportes (REP)
+
+actor "Administrador" as Adm
+actor "Director General" as Dir
+boundary "Pantalla de Reportes" as UI
+control "Control Reportes" as C
+entity "Cita" as E1
+entity "Pago" as E2
+entity "Reembolso" as E3
+entity "Registro de Auditoría" as E4
+
+Adm --> UI : RF-REP-01 a RF-REP-06
+Dir --> UI : RF-REP-01 a RF-REP-06
+UI --> C : filtros / formato de exportación
+C --> E1 : RF-REP-02 / 03 / 04
+C --> E2 : RF-REP-05
+C --> E3 : RF-REP-05
+C --> E4 : registra exportación (RF-REP-06)
+C --> UI : muestra / descarga reporte
+@enduml

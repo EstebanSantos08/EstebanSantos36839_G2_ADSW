@@ -1,0 +1,31 @@
+@startuml
+title CU-CIT-01 Buscar Disponibilidad (RF-CIT-01) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Paciente / Recepcionista|
+start
+:Seleccionar sucursal;
+|Sistema|
+:Habilitar especialidades de la sucursal\n(CA-01: sin sucursal no se habilita);
+|Paciente / Recepcionista|
+:Seleccionar especialidad y tipo de visita;
+:Filtrar opcionalmente por médico, fecha y hora;
+|Sistema|
+:Calcular slots dentro del horario global (RF-CFG-05)\ny de los bloques del médico (RF-DIS-01);
+:Excluir slots con pre-reserva vigente (CA-03);
+if (¿Búsqueda desde el portal del paciente?) then (sí)
+  :Excluir slots que inician en menos de 2 horas (CA-04);
+else (no)
+endif
+if (¿Hay slots libres?) then (sí)
+  :Mostrar slots en máximo 2 s (CA-02, RNF-02);
+else (no)
+  :Mostrar "No hay horarios disponibles";
+endif
+stop
+@enduml

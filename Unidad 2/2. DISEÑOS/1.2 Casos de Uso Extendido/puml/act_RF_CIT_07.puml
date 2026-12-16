@@ -1,0 +1,27 @@
+@startuml
+title CU-CIT-07 Cancelar Cita por el Centro (RF-CIT-07) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Recepcionista|
+start
+if (¿Cancelación individual o masiva?) then (individual)
+  :Seleccionar la cita;
+else (masiva)
+  :Seleccionar médico y fecha;
+endif
+:Indicar el motivo y confirmar;
+|Sistema|
+:Pasar cada cita a CANCELADA_CENTRO\n(se permite aun con menos de 4 horas) (CA-01, CA-02);
+if (¿Hay citas pagadas?) then (sí)
+  :Generar reembolso del 100 % por cada una (CA-03);
+else (no)
+endif
+:Notificar a cada paciente en máximo 5 minutos\n(Notificador: correo y SMS) (CA-03);
+:Registrar en la auditoría (RNF-13);
+stop
+@enduml

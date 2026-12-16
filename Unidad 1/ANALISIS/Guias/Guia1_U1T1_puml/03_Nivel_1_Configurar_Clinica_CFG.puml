@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #DCEBF7
+  BorderColor #1F4E79
+}
+
+title Figura 3. Nivel 1 - Configurar Clínica (CFG)
+
+actor "Administrador" as Adm
+
+rectangle "Configurar Clínica (CFG)" {
+  usecase "Gestionar Sucursales\n(RF-CFG-01)" as RF_CFG_01
+  usecase "Gestionar Consultorios\n(RF-CFG-02)" as RF_CFG_02
+  usecase "Gestionar Especialidades\n(RF-CFG-03)" as RF_CFG_03
+  usecase "Gestionar Médicos\n(RF-CFG-04)" as RF_CFG_04
+  usecase "Configurar Horario Global\n(RF-CFG-05)" as RF_CFG_05
+}
+
+Adm --> RF_CFG_01
+Adm --> RF_CFG_02
+Adm --> RF_CFG_03
+Adm --> RF_CFG_04
+Adm --> RF_CFG_05
+@enduml

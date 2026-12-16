@@ -1,0 +1,30 @@
+@startuml
+title CU-CIT-08 Recibir Recordatorio y Confirmar Asistencia (RF-CIT-08) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Sistema (proceso automático)|
+start
+:Faltan 24 h (±10 min): enviar recordatorio por correo y SMS\ncon enlace de confirmación (CA-01);
+:Faltan 4 h (±10 min): enviar segundo recordatorio (CA-02);
+|Paciente|
+if (¿Confirma asistencia antes del inicio?) then (sí)
+  |Sistema (proceso automático)|
+  :Registrar la confirmación con fecha y hora (CA-03);
+  stop
+else (no)
+endif
+|Sistema (proceso automático)|
+:Faltan 2 h sin confirmación;
+if (¿Estado de la cita?) then (PENDIENTE_PAGO)
+  :Cancelar automáticamente, liberar el cupo\ny notificar al paciente (CA-04);
+else (CONFIRMADA)
+  :Mantener la cita y alertar a Recepción y al médico (CA-05);
+endif
+:Registrar en la auditoría (RNF-13);
+stop
+@enduml

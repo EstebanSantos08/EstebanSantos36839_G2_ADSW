@@ -1,0 +1,56 @@
+@startuml
+title Diagrama de estados de la cita (RNF-06) - AgendaMed Renacer
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #FCE4FA
+  BorderColor #8E1F86
+  FontColor #222222
+}
+hide empty description
+
+state PRE_RESERVADA
+state PENDIENTE_PAGO
+state CONFIRMADA
+state EXPIRADA #EEEEEE
+state CANCELADA #EEEEEE
+state CANCELADA_CENTRO #EEEEEE
+state ATENDIDA #EEEEEE
+state AUSENTE #EEEEEE
+
+[*] --> PRE_RESERVADA : selección de slot en el portal\n(RF-CIT-02)
+[*] --> PENDIENTE_PAGO : agendamiento por Recepción\n(RF-CIT-03)
+[*] --> CONFIRMADA : walk-in con pago en caja\n(RF-CIT-04)
+
+PRE_RESERVADA --> CONFIRMADA : pago en línea aprobado\n(RF-PAG-01)
+PRE_RESERVADA --> PENDIENTE_PAGO : paciente elige pagar en caja\n(RF-CIT-02)
+PRE_RESERVADA --> EXPIRADA : vencen los 10 minutos\n(RF-CIT-02)
+
+PENDIENTE_PAGO --> CONFIRMADA : pago en línea o en caja\n(RF-PAG-01, RF-PAG-02)
+PENDIENTE_PAGO --> CANCELADA : sin confirmación a 2 h del inicio (RF-CIT-08)\n/ cancelación con más de 4 h (RF-CIT-05)
+PENDIENTE_PAGO --> CANCELADA_CENTRO : cancelación por el centro\n(RF-CIT-07)
+PENDIENTE_PAGO --> AUSENTE : ausencia registrada o cierre de jornada\n(RF-DIS-04)
+
+CONFIRMADA --> CANCELADA : cancelación con más de 4 h\n(RF-CIT-05)
+CONFIRMADA --> CANCELADA_CENTRO : cancelación por el centro\n(RF-CIT-07)
+CONFIRMADA --> ATENDIDA : atención registrada\n(RF-DIS-04)
+CONFIRMADA --> AUSENTE : ausencia registrada o cierre de jornada\n(RF-DIS-04)
+
+EXPIRADA --> [*]
+CANCELADA --> [*]
+CANCELADA_CENTRO --> [*]
+ATENDIDA --> [*]
+AUSENTE --> [*]
+
+note right of CONFIRMADA
+  Reprogramar (RF-CIT-06) no cambia el estado:
+  la cita se clona (Prototype), se asigna el nuevo
+  slot y se conserva el estado y el pago.
+end note
+note bottom of ATENDIDA
+  Estados finales: EXPIRADA, CANCELADA,
+  CANCELADA_CENTRO, ATENDIDA y AUSENTE.
+  Cualquier transición no definida se rechaza
+  y cada transición se audita (RNF-13).
+end note
+@enduml

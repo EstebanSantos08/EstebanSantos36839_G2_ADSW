@@ -1,0 +1,18 @@
+@startuml
+title CU-PAG-03 Generar Recibo (RF-PAG-03) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Sistema|
+start
+:Recibir el pago aprobado (CU-PAG-01) o registrado (CU-PAG-02);
+:Generar el número único REC-AAAA-NNNNNN (CA-01);
+:Generar el código QR de verificación (CA-03);
+:Enviar el recibo al correo del paciente en máximo 5 s\nmediante Notificador (CA-02);
+:Registrar en la auditoría (RNF-13);
+stop
+@enduml

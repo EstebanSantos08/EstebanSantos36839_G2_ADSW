@@ -1,0 +1,32 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #DCEBF7
+  BorderColor #1F4E79
+}
+
+title Figura 9. Nivel 2 - Gestionar Disponibilidad (DIS)
+
+actor "Médico" as Med
+actor "Servicio de correo electrónico" as Ext <<sistema externo>>
+
+rectangle "Gestionar Disponibilidad (DIS)" {
+  usecase "Registrar Disponibilidad\n(RF-DIS-01)" as RF_DIS_01
+  usecase "Modificar Disponibilidad\n(RF-DIS-02)" as RF_DIS_02
+  usecase "Consultar Agenda del Día\n(RF-DIS-03)" as RF_DIS_03
+  usecase "Registrar Atención\no Ausencia (RF-DIS-04)" as RF_DIS_04
+  usecase "Recibir Notificación\nde Cita (RF-DIS-05)" as RF_DIS_05
+}
+
+Med --> RF_DIS_01
+Med --> RF_DIS_02
+Med --> RF_DIS_03
+Med --> RF_DIS_05
+RF_DIS_05 -- Ext
+
+RF_DIS_04 ..> RF_DIS_03 : <<extend>>
+@enduml

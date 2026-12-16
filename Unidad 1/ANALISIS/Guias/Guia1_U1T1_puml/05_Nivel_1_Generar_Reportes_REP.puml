@@ -1,0 +1,39 @@
+@startuml
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam usecase {
+BackgroundColor #DCEBF7
+BorderColor #1F4E79
+}
+title Figura 5. Nivel 1 - Generar Reportes (REP)
+actor "Administrador" as Adm
+actor "Director General" as Dir
+rectangle "Generar Reportes (REP)" {
+
+usecase "Reporte de Citas\nConfirmadas (RF-REP-02)" as RF_REP_02
+usecase "Reporte de Ausentismo\n(RF-REP-03)" as RF_REP_03
+usecase "Reporte de Cancelaciones\n(RF-REP-04)" as RF_REP_04
+usecase "Reporte de Ingresos\n(RF-REP-05)" as RF_REP_05
+usecase "Aplicar Filtros\nde Reporte (RF-REP-01)" as RF_REP_01
+usecase "Exportar Reporte\n(RF-REP-06)" as RF_REP_06
+}
+Adm -down-> RF_REP_02
+Adm -down-> RF_REP_03
+Adm -down-> RF_REP_04
+Adm -down-> RF_REP_05
+Dir -down-> RF_REP_02
+Dir -down-> RF_REP_03
+Dir -down-> RF_REP_04
+Dir -down-> RF_REP_05
+RF_REP_01 .up.> RF_REP_02 : <<extend>>
+RF_REP_01 .up.> RF_REP_03 : <<extend>>
+RF_REP_01 .up.> RF_REP_04 : <<extend>>
+RF_REP_01 .up.> RF_REP_05 : <<extend>>
+RF_REP_06 .up.> RF_REP_02 : <<extend>>
+RF_REP_06 .up.> RF_REP_03 : <<extend>>
+RF_REP_06 .up.> RF_REP_04 : <<extend>>
+RF_REP_06 .up.> RF_REP_05 : <<extend>>
+@enduml

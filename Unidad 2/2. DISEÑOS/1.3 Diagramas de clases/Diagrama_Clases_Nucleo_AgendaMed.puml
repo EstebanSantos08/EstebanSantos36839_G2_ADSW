@@ -1,0 +1,264 @@
+@startuml
+title Diagrama de clases del núcleo - AgendaMed Renacer (diseño)
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #8E1F86
+  HeaderBackgroundColor #FCE4FA
+}
+hide empty members
+
+package "dominio.configuracion (CFG)" {
+  class Sucursal {
+    - id: Long
+    - nombre: String
+    - direccion: String
+    - telefono: String
+    - atiendeWalkIn: boolean
+    - activa: boolean
+    + inactivar(): void
+  }
+  class Consultorio {
+    - id: Long
+    - codigo: String
+    - activo: boolean
+  }
+  class Especialidad {
+    - id: Long
+    - nombre: String
+    - duracionMinutos: int
+    - tarifaBase: BigDecimal
+    - activa: boolean
+  }
+  class Medico {
+    - id: Long
+    - cedula: String
+    - nombres: String
+    - apellidos: String
+    - correo: String
+    + atiende(e: Especialidad, s: Sucursal): boolean
+  }
+  class HorarioGlobal {
+    - diaSemana: DayOfWeek
+    - abierto: boolean
+    - horaInicio: LocalTime
+    - horaFin: LocalTime
+  }
+  class ExcepcionHorario {
+    - fecha: LocalDate
+    - motivo: String
+  }
+}
+
+package "dominio.seguridad (SIS)" {
+  enum Rol {
+    PACIENTE
+    RECEPCIONISTA
+    MEDICO
+    ADMINISTRADOR
+    DIRECTOR_GENERAL
+  }
+  class Usuario {
+    - id: Long
+    - correo: String
+    - hashContrasena: String
+    - rol: Rol
+    - activo: boolean
+    - intentosFallidos: int
+    - bloqueadoHasta: LocalDateTime
+    + registrarIntentoFallido(): void
+    + puedeAcceder(modulo: String): boolean
+  }
+  class RegistroAuditoria {
+    - fechaHora: LocalDateTime
+    - accion: String
+    - resultado: String
+    - valorAnterior: String
+    - valorNuevo: String
+    - ip: String
+    - dispositivo: String
+  }
+  class "Resultado<T>" as Resultado {
+    - exito: boolean
+    - mensaje: String
+    - dato: T
+  }
+}
+
+package "dominio.pacientes (PAC)" {
+  class Paciente {
+    - id: Long
+    - cedula: String
+    - nombres: String
+    - apellidos: String
+    - fechaNacimiento: LocalDate
+    - correo: String
+    - celular: String
+    + esMayorDeEdad(): boolean
+  }
+  class Consentimiento {
+    - versionTexto: String
+    - aceptado: boolean
+    - fechaHora: LocalDateTime
+    - canal: String
+  }
+}
+
+package "dominio.disponibilidad (DIS)" {
+  interface "Prototipo<T>" as Prototipo {
+    + clonar(): T
+  }
+  class BloqueDisponibilidad {
+    - fecha: LocalDate
+    - horaInicio: LocalTime
+    - horaFin: LocalTime
+    + generarSlots(duracion: int): List<Slot>
+    + clonar(): BloqueDisponibilidad
+    + tieneReservas(): boolean
+  }
+  class Slot {
+    - inicio: LocalDateTime
+    - fin: LocalDateTime
+    - libre: boolean
+    + clonar(): Slot
+  }
+  class RegistroPlantillas {
+    - plantillas: Map<String, BloqueDisponibilidad>
+    + registrar(clave: String, b: BloqueDisponibilidad): void
+    + obtenerCopia(clave: String): BloqueDisponibilidad
+  }
+}
+
+package "dominio.citas (CIT)" {
+  enum EstadoCita {
+    PRE_RESERVADA
+    PENDIENTE_PAGO
+    CONFIRMADA
+    EXPIRADA
+    CANCELADA
+    CANCELADA_CENTRO
+    ATENDIDA
+    AUSENTE
+    + esFinal(): boolean
+  }
+  enum TipoCita {
+    WEB
+    RECEPCION
+    WALK_IN
+  }
+  class Cita {
+    - codigo: String
+    - fechaHora: LocalDateTime
+    - tipo: TipoCita
+    - estado: EstadoCita
+    - tarifa: BigDecimal
+    - expiraEn: LocalDateTime
+    - asistenciaConfirmada: boolean
+    - reprogramaciones: int
+    - agendadaPor: String
+    + transicionar(nuevo: EstadoCita, origen: String): void
+    + puedeCancelarse(ahora: LocalDateTime): boolean
+    + clonar(): Cita
+  }
+  class HistorialEstadoCita {
+    - estadoAnterior: EstadoCita
+    - estadoNuevo: EstadoCita
+    - fechaHora: LocalDateTime
+    - origen: String
+  }
+  interface CitaBuilder {
+    + conPaciente(p: Paciente): CitaBuilder
+    + conSlot(s: Slot, m: Medico, e: Especialidad): CitaBuilder
+    + conTipo(t: TipoCita): CitaBuilder
+    + conEstadoInicial(e: EstadoCita): CitaBuilder
+    + conExpiracionPreReserva(min: int): CitaBuilder
+    + conAnotacionRecepcion(nombre: String): CitaBuilder
+    + construir(): Cita
+  }
+  class CitaBuilderConcreto
+  class DirectorCita {
+    + citaWeb(b: CitaBuilder): Cita
+    + citaRecepcion(b: CitaBuilder): Cita
+    + citaWalkIn(b: CitaBuilder): Cita
+  }
+}
+
+package "dominio.pagos (PAG)" {
+  class Pago {
+    - monto: BigDecimal
+    - forma: String
+    - referencia: String
+    - ultimos4: String
+    - fechaHora: LocalDateTime
+    - estado: String
+  }
+  class Recibo {
+    - numero: String
+    - codigoQr: String
+    - fechaEmision: LocalDateTime
+  }
+  class Reembolso {
+    - monto: BigDecimal
+    - estado: String
+    - fechaSolicitud: LocalDateTime
+    - fechaProceso: LocalDateTime
+  }
+  interface PasarelaPago {
+    + cobrar(monto: BigDecimal, token: String): ResultadoPago
+    + reembolsar(referencia: String, monto: BigDecimal): ResultadoPago
+  }
+  class PasarelaPagoAdapter
+  class ApiPasarelaPCI <<externo>>
+}
+
+package "infraestructura.notificaciones" {
+  interface Notificador {
+    + enviar(destino: String, asunto: String, mensaje: String): void
+  }
+  class EmailAdapter
+  class SmsAdapter
+  class ProveedorEmail <<externo>>
+  class ProveedorSms <<externo>>
+}
+
+Sucursal "1" *-- "0..*" Consultorio
+Medico "1..*" -- "1..*" Especialidad : atiende
+Medico "1..*" -- "1..*" Sucursal : trabaja en
+Medico "1" -- "0..1" Usuario : cuenta
+Paciente "1" -- "0..1" Usuario : cuenta
+Paciente "1" *-- "1..*" Consentimiento
+HorarioGlobal "7" -- "0..*" ExcepcionHorario
+Usuario "1" -- "0..*" RegistroAuditoria : genera
+
+Medico "1" -- "0..*" BloqueDisponibilidad
+Consultorio "1" -- "0..*" BloqueDisponibilidad
+BloqueDisponibilidad "1" *-- "1..*" Slot
+Prototipo <|.. BloqueDisponibilidad
+Prototipo <|.. Slot
+Prototipo <|.. Cita
+RegistroPlantillas o-- "0..*" BloqueDisponibilidad
+
+Cita "0..*" --> "1" Paciente
+Cita "0..1" --> "1" Slot
+Cita "0..*" --> "1" Medico
+Cita "0..*" --> "1" Especialidad
+Cita "0..*" --> "1" Sucursal
+Cita --> EstadoCita
+Cita --> TipoCita
+Cita "1" *-- "1..*" HistorialEstadoCita
+CitaBuilder <|.. CitaBuilderConcreto
+CitaBuilderConcreto ..> Cita : crea
+DirectorCita --> CitaBuilder
+
+Cita "1" -- "0..1" Pago
+Pago "1" -- "1" Recibo
+Pago "1" -- "0..1" Reembolso
+PasarelaPago <|.. PasarelaPagoAdapter
+PasarelaPagoAdapter --> ApiPasarelaPCI : adapta
+Notificador <|.. EmailAdapter
+Notificador <|.. SmsAdapter
+EmailAdapter --> ProveedorEmail : adapta
+SmsAdapter --> ProveedorSms : adapta
+@enduml

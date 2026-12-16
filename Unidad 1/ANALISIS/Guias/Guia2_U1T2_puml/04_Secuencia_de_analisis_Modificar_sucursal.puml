@@ -1,0 +1,56 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam maxMessageSize 130
+
+skinparam ParticipantPadding 2
+skinparam BoxPadding 4
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #DCEBF7
+  ParticipantBorderColor #1F4E79
+  ActorBackgroundColor #DCEBF7
+  ActorBorderColor #1F4E79
+  LifeLineBorderColor #1F4E79
+}
+title Figura 4. Secuencia de análisis - Modificar sucursal
+autonumber
+
+actor "Administrador" as Adm
+boundary "Formulario\nGestionSucursales" as UI
+control "ControlSucursal" as Ctrl
+entity "Sucursal" as Suc
+entity "Registro\nAuditoria" as Aud
+database "Repositorio\nSucursal" as RepoS
+database "Repositorio\nAuditoria" as RepoA
+
+Adm -> UI : Selecciona la sucursal y edita\nnombre, dirección, teléfono o walk-in
+Adm -> UI : clickModificar()
+UI -> Ctrl : modificarSucursal(idSucursal, nombre, direccion, telefono, atiendeWalkIn)
+Ctrl -> Ctrl : validarDatos(nombre, direccion, telefono, atiendeWalkIn)
+alt datos inválidos
+  Ctrl --> UI : Resultado con error (campo inválido)
+  UI -> UI : mostrarMensaje(mensaje)
+  UI --> Adm : Indica el campo que debe corregir
+else datos válidos
+  Ctrl -> RepoS : buscarPorId(idSucursal)
+  RepoS --> Ctrl : Sucursal encontrada
+  Ctrl -> RepoS : existeNombre(nombre, idSucursal)
+  RepoS --> Ctrl : existe
+  alt nombre usado por otra sucursal
+    Ctrl --> UI : Resultado con error (nombre duplicado)
+    UI -> UI : mostrarMensaje(mensaje)
+    UI --> Adm : Rechaza la modificación
+  else nombre disponible
+    Ctrl -> Suc : modificarDatos(nombre, direccion, telefono, atiendeWalkIn)
+    Ctrl -> RepoS : actualizar(sucursal)
+    RepoS --> Ctrl : actualización correcta
+    Ctrl -> Aud : new RegistroAuditoria(usuario, "MODIFICAR", "Sucursal", "EXITOSO")
+    Ctrl -> RepoA : registrar(registro)
+    RepoA --> Ctrl : registro correcto
+    Ctrl --> UI : Resultado exitoso
+    UI -> UI : mostrarMensaje(mensaje)
+    UI --> Adm : Muestra mensaje y tabla actualizada
+  end
+end
+@enduml

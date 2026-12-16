@@ -1,0 +1,32 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+title Puente de análisis - Administrar Sistema (SIS)
+
+actor "Usuario del Sistema" as Usu
+actor "Administrador" as Adm
+boundary "Pantalla Inicio de Sesión" as UI1
+boundary "Pantalla Administración" as UI2
+control "Control Sesión" as C1
+control "Control Usuarios" as C2
+control "Control Auditoría" as C3
+entity "Usuario" as E1
+entity "Rol" as E2
+entity "Registro de Auditoría" as E3
+
+Usu --> UI1 : RF-SIS-01 / 02 / 03
+Adm --> UI2 : RF-SIS-04 / 06
+UI1 --> C1 : credenciales
+UI2 --> C2 : datos de cuenta
+UI2 --> C3 : filtros
+C1 --> E1 : valida (RF-SIS-01)
+C1 --> E2 : valida rol (RF-SIS-05)
+C2 --> E1 : registra / inactiva (RF-SIS-04)
+C3 --> E3 : consulta (RF-SIS-06)
+C1 --> E3 : registra intentos
+C1 --> UI1 : confirma resultado
+C2 --> UI2 : confirma resultado
+C3 --> UI2 : muestra registros
+@enduml

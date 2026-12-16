@@ -1,0 +1,40 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #DCEBF7
+  BorderColor #1F4E79
+}
+title Figura 1. Casos de uso de análisis - Gestionar Sucursales (RF-CFG-01)
+
+actor "Administrador" as Adm
+
+rectangle "AgendaMed Renacer - Gestionar Sucursales" {
+  usecase "Registrar Sucursal\n(RF-CFG-01.1)" as CU1
+  usecase "Modificar Sucursal\n(RF-CFG-01.2)" as CU2
+  usecase "Inactivar Sucursal\n(RF-CFG-01.3)" as CU3
+  usecase "Consultar Sucursales\n(RF-CFG-01.4)" as CU4
+  usecase "Validar Datos\nde la Sucursal\n(RF-CFG-01.5)" as CU5
+  usecase "Verificar Citas\nFuturas\n(RF-CFG-01.6)" as CU6
+}
+
+Adm --> CU1
+Adm --> CU2
+Adm --> CU3
+Adm --> CU4
+
+CU1 ..> CU5 : <<include>>
+CU2 ..> CU5 : <<include>>
+CU3 ..> CU6 : <<include>>
+
+note right of CU5
+  Datos mínimos:
+  - Nombre
+  - Dirección
+  - Teléfono
+  - Atiende walk-in
+end note
+@enduml

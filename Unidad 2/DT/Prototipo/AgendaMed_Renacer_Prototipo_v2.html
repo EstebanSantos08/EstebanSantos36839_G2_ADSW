@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgendaMed Renacer — Prototipo v2.0</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --brand:#ed40df; --brand-d:#b4219f; --brand-l:#fde7fb; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  .btn { display:inline-flex; align-items:center; gap:.4rem; padding:.5rem .9rem; border-radius:.6rem; font-weight:600; font-size:.85rem; transition:.15s; }
+  .btn-p { background:var(--brand); color:#fff; } .btn-p:hover { background:var(--brand-d); }
+  .btn-s { background:#fff; border:1px solid #e5e7eb; color:#374151; } .btn-s:hover { background:#f9fafb; }
+  .btn-d { background:#fee2e2; color:#b91c1c; } .btn-d:hover { background:#fecaca; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .card { background:#fff; border:1px solid #eef0f3; border-radius:1rem; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .inp { width:100%; border:1px solid #e5e7eb; border-radius:.55rem; padding:.5rem .7rem; font-size:.875rem; background:#fff; }
+  .inp:focus { outline:2px solid var(--brand-l); border-color:var(--brand); }
+  .lbl { font-size:.75rem; font-weight:600; color:#4b5563; margin-bottom:.25rem; display:block; }
+  .rf { font-size:.65rem; font-weight:700; color:var(--brand-d); background:var(--brand-l); border-radius:999px; padding:.1rem .5rem; white-space:nowrap; }
+  .nav-i { display:flex; align-items:center; gap:.6rem; padding:.55rem .75rem; border-radius:.6rem; font-size:.85rem; color:#4b5563; cursor:pointer; }
+  .nav-i:hover { background:#f9fafb; } .nav-i.act { background:var(--brand-l); color:var(--brand-d); font-weight:600; }
+  .st { font-size:.7rem; font-weight:700; padding:.15rem .55rem; border-radius:999px; }
+  table.t { width:100%; font-size:.82rem; } table.t th { text-align:left; color:#6b7280; font-weight:600; padding:.5rem; border-bottom:1px solid #eef0f3; } table.t td { padding:.55rem .5rem; border-bottom:1px solid #f3f4f6; vertical-align:top; }
+  .slot { border:1px solid #e5e7eb; border-radius:.6rem; padding:.45rem .6rem; font-size:.8rem; cursor:pointer; text-align:center; }
+  .slot:hover { border-color:var(--brand); background:var(--brand-l); }
+  .toast { animation: tin .25s ease-out; } @keyframes tin { from { transform:translateY(10px); opacity:0 } to { transform:none; opacity:1 } }
+  .bar { background:linear-gradient(90deg,var(--brand),#f59ef0); border-radius:.4rem; height:.9rem; }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+<div id="app"></div>
+<div id="toasts" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2" aria-live="polite"></div>
+<div id="modal" class="fixed inset-0 bg-black/40 z-40 hidden items-center justify-center p-4"><div id="modal-c" class="card w-full max-w-lg p-5 max-h-[90vh] overflow-auto"></div></div>
+
+<script>
+/* ============ Datos simulados (coherentes con el SRS v4.0) ============ */
+const HOY = new Date(); HOY.setSeconds(0,0);
+const d = (dias, h, m=0) => { const x = new Date(HOY); x.setDate(x.getDate()+dias); x.setHours(h,m,0,0); return x; };
+const fmtF = x => x.toLocaleDateString('es-EC',{weekday:'short',day:'2-digit',month:'2-digit'});
+const fmtH = x => x.toTimeString().slice(0,5);
+const fmtFH = x => fmtF(x)+' '+fmtH(x);
+const horasHasta = x => (x - new Date())/36e5;
+const money = n => 'USD '+Number(n).toFixed(2);
+
+const DB = {
+  sucursales: [
+    {id:1, nombre:'Matriz Sur', direccion:'Av. Maldonado S12-45', telefono:'022345678', walkin:false, activa:true},
+    {id:2, nombre:'La Arcadia', direccion:'Calle Mariscal Sucre N4-20', telefono:'022678901', walkin:false, activa:true},
+    {id:3, nombre:'Sangolquí', direccion:'Av. General Enríquez 1520', telefono:'022334455', walkin:true, activa:true}],
+  consultorios: [ {id:1,suc:1,codigo:'CON-01',activo:true},{id:2,suc:1,codigo:'CON-02',activo:true},{id:3,suc:2,codigo:'CON-01',activo:true},{id:4,suc:3,codigo:'CON-01',activo:true},{id:5,suc:3,codigo:'CON-02',activo:true}],
+  especialidades: [ {id:1,nombre:'Medicina General',dur:20,tarifa:20,activa:true},{id:2,nombre:'Cardiología',dur:30,tarifa:35,activa:true},{id:3,nombre:'Pediatría',dur:30,tarifa:30,activa:true},{id:4,nombre:'Ginecología',dur:30,tarifa:35,activa:true},{id:5,nombre:'Dermatología',dur:20,tarifa:30,activa:true}],
+  medicos: [
+    {id:1,nombre:'Dr. Carlos Pérez',cedula:'1712345675',esp:[2,1],suc:[1,2]},
+    {id:2,nombre:'Dra. Elena Mora',cedula:'1709876543',esp:[2],suc:[2]},
+    {id:3,nombre:'Dra. Lucía Andrade',cedula:'1723456789',esp:[3,1],suc:[1,3]},
+    {id:4,nombre:'Dr. Andrés Vega',cedula:'1704567891',esp:[4],suc:[2,3]},
+    {id:5,nombre:'Dra. Paula Ríos',cedula:'1711122233',esp:[5,1],suc:[3]}],
+  horario: {1:['08:00','18:00'],2:['08:00','18:00'],3:['08:00','18:00'],4:['08:00','18:00'],5:['08:00','18:00'],6:['08:00','14:00'],0:null},
+  excepciones: [{fecha:'2026-12-25', motivo:'Navidad'},{fecha:'2027-01-01', motivo:'Año Nuevo'}],
+  pacientes: [
+    {id:1,cedula:'1710034065',nombres:'Ana',apellidos:'Torres',nac:'1995-04-12',correo:'ana.torres@correo.com',celular:'0987654321',consent:{v:'1.0',fecha:'2026-10-20 10:15',canal:'Portal'},activo:true},
+    {id:2,cedula:'1720456781',nombres:'Luis',apellidos:'Cárdenas',nac:'1988-09-02',correo:'luis.cardenas@correo.com',celular:'0991234567',consent:{v:'1.0',fecha:'2026-10-25 09:00',canal:'Recepción'},activo:true},
+    {id:3,cedula:'1718887776',nombres:'María',apellidos:'Guamán',nac:'1979-01-30',correo:'maria.guaman@correo.com',celular:'0978877665',consent:{v:'1.0',fecha:'2026-11-02 16:40',canal:'Portal'},activo:true}],
+  usuarios: [
+    {id:1,correo:'esteban.admin@renacer.ec',rol:'Administrador',activo:true,bloqueada:false},
+    {id:2,correo:'recepcion.matriz@renacer.ec',rol:'Recepcionista',activo:true,bloqueada:false},
+    {id:3,correo:'carlos.perez@renacer.ec',rol:'Médico',activo:true,bloqueada:false},
+    {id:4,correo:'director@renacer.ec',rol:'Director General',activo:true,bloqueada:true}],
+  bloques: [],
+  citas: [],
+  pagos: [],
+  reembolsos: [],
+  notifs: [],
+  auditoria: [],
+  seqRec: 151, seqCita: 6
+};
+// bloques de disponibilidad de los próximos 7 días
+for (let i=0;i<7;i++) DB.medicos.forEach((m,ix)=>{ const f=d(i,0); if(f.getDay()===0) return; const fin = f.getDay()===6?13:17; DB.bloques.push({id:DB.bloques.length+1, med:m.id, suc:m.suc[0], con:ix%2?2:1, fecha:f.toISOString().slice(0,10), ini:8+ (ix%2), fin}); });
+const cita = (o) => { const c = Object.assign({codigo:'CIT-2026-'+String(DB.seqCita++).padStart(3,'0'), reprog:0, confirmada:false, tipo:'Web', agendadaPor:''}, o); DB.citas.push(c); return c; };
+cita({pac:1, med:1, esp:2, suc:1, fecha:d(2,10), estado:'CONFIRMADA', tarifa:35});
+cita({pac:1, med:3, esp:1, suc:3, fecha:d(0, Math.min(HOY.getHours()+3,17)), estado:'PENDIENTE_PAGO', tarifa:20, tipo:'Recepción', agendadaPor:'Recepcionista María Paz'});
+cita({pac:1, med:2, esp:2, suc:2, fecha:d(-12,9), estado:'ATENDIDA', tarifa:35});
+cita({pac:1, med:5, esp:5, suc:3, fecha:d(-5,11), estado:'CANCELADA', tarifa:30, motivo:'Viaje'});
+cita({pac:2, med:1, esp:2, suc:1, fecha:d(0,Math.max(HOY.getHours()-1,8)), estado:'CONFIRMADA', tarifa:35, confirmada:true});
+cita({pac:3, med:1, esp:1, suc:1, fecha:d(0,Math.min(HOY.getHours()+1,17),30), estado:'CONFIRMADA', tarifa:20});
+cita({pac:2, med:4, esp:4, suc:2, fecha:d(-20,15), estado:'AUSENTE', tarifa:35});
+cita({pac:3, med:2, esp:2, suc:2, fecha:d(-8,10), estado:'CANCELADA_CENTRO', tarifa:35, motivo:'Médico con permiso'});
+DB.citas.filter(c=>['CONFIRMADA','ATENDIDA','AUSENTE','CANCELADA_CENTRO'].includes(c.estado)).forEach(c=>pagar(c,'Tarjeta en línea','**** 4242',true));
+DB.reembolsos.push({id:1, codigo: DB.citas[7].codigo, monto:35, estado:'PENDIENTE', fecha:fmtF(d(-8,10))});
+
+const ESTADOS = {PRE_RESERVADA:'bg-amber-100 text-amber-800',PENDIENTE_PAGO:'bg-orange-100 text-orange-800',CONFIRMADA:'bg-emerald-100 text-emerald-800',EXPIRADA:'bg-gray-100 text-gray-600',CANCELADA:'bg-red-100 text-red-700',CANCELADA_CENTRO:'bg-red-100 text-red-700',ATENDIDA:'bg-blue-100 text-blue-800',AUSENTE:'bg-slate-200 text-slate-700'};
+const TRANS = {PRE_RESERVADA:['CONFIRMADA','PENDIENTE_PAGO','EXPIRADA'],PENDIENTE_PAGO:['CONFIRMADA','CANCELADA','CANCELADA_CENTRO','AUSENTE'],CONFIRMADA:['CANCELADA','CANCELADA_CENTRO','ATENDIDA','AUSENTE']};
+const nom = { suc:id=>DB.sucursales.find(s=>s.id===id)?.nombre, esp:id=>DB.especialidades.find(s=>s.id===id)?.nombre, med:id=>DB.medicos.find(s=>s.id===id)?.nombre, pac:id=>{const p=DB.pacientes.find(s=>s.id===id); return p? p.nombres+' '+p.apellidos:''} };
+
+/* ============ Reglas del dominio ============ */
+function transicionar(c, nuevo, origen){ // RNF-06
+  if(!(TRANS[c.estado]||[]).includes(nuevo)){ toast(`Transición no permitida: ${c.estado} → ${nuevo} (RNF-06)`,'e'); return false; }
+  audit(`Cita ${c.codigo}: ${c.estado} → ${nuevo}`, origen); c.estado = nuevo; return true;
+}
+function pagar(c, forma, ref, silencioso){
+  const p = {id:DB.pagos.length+1, codigo:c.codigo, monto:c.tarifa, forma, ref, fecha:new Date(), recibo:'REC-2026-'+String(DB.seqRec++).padStart(6,'0')};
+  DB.pagos.push(p); c.pago=p.id; if(!silencioso){ notif(nom.pac(c.pac),'Correo',`Recibo ${p.recibo} de la cita ${c.codigo}`); } return p;
+}
+function modulo10(ced){ if(!/^\d{10}$/.test(ced)) return false; const dg=[...ced].map(Number); if(dg[0]*10+dg[1]<1||dg[0]*10+dg[1]>24) return false; let s=0; for(let i=0;i<9;i++){ let p=dg[i]*(i%2?1:2); if(p>9)p-=9; s+=p; } return (10-s%10)%10===dg[9]; }
+function audit(accion, usuario){ DB.auditoria.unshift({fecha:new Date(), usuario: usuario||S.usuario||'sistema', accion, resultado:'OK'}); }
+function notif(dest, canal, msg){ DB.notifs.unshift({fecha:new Date(), dest, canal, msg}); }
+function slotsLibres(f){ // RF-CIT-01
+  const out=[];
+  DB.bloques.filter(b=>(!f.suc||b.suc==f.suc)&&(!f.med||b.med==f.med)&&(!f.fecha||b.fecha===f.fecha)).forEach(b=>{
+    const m=DB.medicos.find(x=>x.id===b.med); if(!m.esp.includes(+f.esp)) return;
+    const dur=DB.especialidades.find(e=>e.id==f.esp).dur;
+    for(let t=b.ini*60;t+dur<=b.fin*60;t+=dur){
+      const ini=new Date(b.fecha+'T00:00'); ini.setHours(0,t,0,0);
+      if(f.portal && horasHasta(ini)<2) continue;          // CA-04
+      if(!f.portal && ini<new Date()) continue;
+      const ocupado = DB.citas.some(c=>c.med===b.med && +c.fecha===+ini && ['PRE_RESERVADA','PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado)); // CA-03, RNF-04
+      if(!ocupado) out.push({ini, med:b.med, suc:b.suc, bloque:b.id});
+    }
+  });
+  return out.sort((a,b)=>a.ini-b.ini);
+}
+
+/* ============ Estado de la UI ============ */
+const S = { rol:null, usuario:null, vista:null, intentos:0, bloqueoHasta:null, pacId:1, medId:1, timer:null, filtroCitas:'Próximas' };
+const ROLES = {
+  'Paciente': {icon:'user', usuario:'Ana Torres', menu:[['buscar','Buscar cita','search','RF-CIT-01/02'],['miscitas','Mis citas','calendar-check','RF-PAC-05'],['perfil','Mi perfil y datos','id-card','RF-PAC-02/03'],['avisos','Recordatorios','bell','RF-CIT-08']]},
+  'Recepcionista': {icon:'monitor', usuario:'María Paz (Matriz Sur)', menu:[['rpac','Pacientes','users','RF-PAC-01/03/04'],['ragendar','Agendar cita','calendar-plus','RF-CIT-03'],['walkin','Walk-in','footprints','RF-CIT-04'],['caja','Cobro en caja','wallet','RF-PAG-02/03'],['gestion','Cancelar / reprogramar','calendar-x','RF-CIT-05/06/07'],['alertas','Alertas de asistencia','alert-triangle','RF-CIT-08']]},
+  'Médico': {icon:'stethoscope', usuario:'Dr. Carlos Pérez', menu:[['agenda','Agenda del día','calendar-days','RF-DIS-03/04'],['dispo','Mi disponibilidad','clock','RF-DIS-01/02'],['mispac','Mis pacientes','users','RF-PAC-04/05'],['mnotif','Notificaciones','bell','RF-DIS-05']]},
+  'Administrador': {icon:'settings', usuario:'Esteban Santos', menu:[['usuarios','Usuarios','user-cog','RF-SIS-04'],['sucursales','Sucursales','building-2','RF-CFG-01'],['consultorios','Consultorios','door-open','RF-CFG-02'],['especialidades','Especialidades','heart-pulse','RF-CFG-03'],['medicos','Médicos','stethoscope','RF-CFG-04'],['horario','Horario global','calendar-clock','RF-CFG-05'],['reembolsos','Reembolsos','undo-2','RF-PAG-04'],['auditoria','Auditoría','shield-check','RF-SIS-06'],['reportes','Reportes','bar-chart-3','RF-REP-01..06']]},
+  'Director General': {icon:'bar-chart-3', usuario:'Dirección General', menu:[['reportes','Reportes','bar-chart-3','RF-REP-01..06']]}
+};
+
+/* ============ Utilidades de UI ============ */
+const $ = s => document.querySelector(s);
+function icons(){ if(window.lucide) lucide.createIcons(); }
+function toast(msg, tipo='ok'){ const c={ok:'bg-emerald-600',e:'bg-red-600',i:'bg-gray-800',w:'bg-amber-600'}[tipo]; const el=document.createElement('div'); el.className=`toast ${c} text-white text-sm px-4 py-2.5 rounded-xl shadow-lg max-w-sm`; el.textContent=msg; $('#toasts').appendChild(el); setTimeout(()=>el.remove(),4200); }
+function modal(html){ $('#modal-c').innerHTML=html; $('#modal').classList.remove('hidden'); $('#modal').classList.add('flex'); icons(); }
+function cerrar(){ $('#modal').classList.add('hidden'); $('#modal').classList.remove('flex'); }
+const st = e => `<span class="st ${ESTADOS[e]}">${e}</span>`;
+const tag = (...r) => r.map(x=>`<span class="rf">${x}</span>`).join(' ');
+const opts = (arr, sel, ph) => (ph?`<option value="">${ph}</option>`:'')+arr.map(([v,t])=>`<option value="${v}" ${v==sel?'selected':''}>${t}</option>`).join('');
+function header(t, sub, rfs){ return `<div class="flex flex-wrap items-start justify-between gap-2 mb-5"><div><h1 class="text-xl font-bold">${t}</h1><p class="text-sm text-gray-500">${sub||''}</p></div><div class="flex gap-1 flex-wrap">${tag(...rfs)}</div></div>`; }
+
+/* ============ Login (RF-SIS-01, 03, 05) ============ */
+function pantallaRoles(){
+  S.rol=null; clearTimeout(S.timer);
+  $('#app').innerHTML = `
+  <div class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm">
+      <div class="text-center mb-6">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-white shadow flex items-center justify-center mb-3"><i data-lucide="activity" class="text-[color:var(--brand)]"></i></div>
+        <h1 class="text-2xl font-extrabold">AgendaMed <span class="text-[color:var(--brand)]">Renacer</span></h1>
+        <p class="text-xs text-gray-500">Sistema de agendamiento de citas · Centro Médico Renacer</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-sm font-semibold text-center mb-3">Seleccione su rol ${tag('RF-SIS-05')}</p>
+        <div class="flex flex-col gap-2">
+          ${Object.entries(ROLES).map(([r,o])=>`<button class="nav-i border border-gray-100 justify-between" onclick="pantallaLogin('${r}')"><span class="flex items-center gap-2"><i data-lucide="${o.icon}" class="w-4 h-4"></i>${r==='Recepcionista'?'Recepción':r}</span><i data-lucide="chevron-right" class="w-4 h-4"></i></button>`).join('')}
+        </div>
+        <button class="w-full text-xs text-[color:var(--brand-d)] font-semibold mt-4" onclick="registroPaciente(true)">¿Paciente nuevo? Crear cuenta ${tag('RF-PAC-01')}</button>
+      </div>
+      <p class="text-[11px] text-center text-gray-400 mt-4">Prototipo v2.0 · Grupo 2 · ADSW NRC 36839 · SRS v4.0 + errata v4.1</p>
+    </div>
+  </div>`; icons();
+}
+function pantallaLogin(rol){
+  const demo = {Paciente:'ana.torres@correo.com',Recepcionista:'recepcion.matriz@renacer.ec','Médico':'carlos.perez@renacer.ec',Administrador:'esteban.admin@renacer.ec','Director General':'director@renacer.ec'}[rol];
+  $('#app').innerHTML = `
+  <div class="min-h-screen flex items-center justify-center p-4"><div class="card p-6 w-full max-w-sm">
+    <button class="text-xs text-gray-500 mb-3 flex items-center gap-1" onclick="pantallaRoles()"><i data-lucide="arrow-left" class="w-3 h-3"></i>Cambiar rol</button>
+    <h2 class="text-lg font-bold mb-1">Iniciar sesión</h2><p class="text-xs text-gray-500 mb-4">Rol: ${rol} ${tag('RF-SIS-01')}</p>
+    <label class="lbl">Correo electrónico</label><input id="lc" class="inp mb-3" value="${demo}">
+    <label class="lbl">Contraseña</label><input id="lp" type="password" class="inp mb-1" value="Renacer2026!">
+    <p class="text-[11px] text-gray-400 mb-4">Contraseña de prueba: Renacer2026! (cualquier otra simula un error)</p>
+    <button class="btn btn-p w-full justify-center" onclick="login('${rol}')">Ingresar</button>
+    <button class="w-full text-xs text-[color:var(--brand-d)] font-semibold mt-3" onclick="olvido()">¿Olvidó su contraseña? ${tag('RF-SIS-03')}</button>
+    <div id="lmsg" class="text-xs mt-3"></div>
+  </div></div>`; icons();
+}
+function login(rol){
+  if(S.bloqueoHasta && new Date()<S.bloqueoHasta){ $('#lmsg').innerHTML=`<span class="text-red-600">Cuenta bloqueada temporalmente hasta las ${fmtH(S.bloqueoHasta)} (CA-03).</span>`; return; }
+  if(rol==='Director General' && DB.usuarios[3].bloqueada){ $('#lmsg').innerHTML=`<span class="text-red-600">Cuenta bloqueada. Contacte al administrador (CA-05). Puede desbloquearla el Administrador en Usuarios.</span>`; return; }
+  if($('#lp').value!=='Renacer2026!'){
+    S.intentos++; audit('Intento fallido de inicio de sesión: '+$('#lc').value,'anónimo');
+    if(S.intentos>=3){ S.bloqueoHasta=new Date(Date.now()+15*60e3); S.intentos=0; notif($('#lc').value,'Correo','Aviso: su cuenta fue bloqueada 15 minutos'); $('#lmsg').innerHTML='<span class="text-red-600">3 intentos fallidos: cuenta bloqueada 15 minutos y aviso enviado al correo (CA-03).</span>'; }
+    else $('#lmsg').innerHTML='<span class="text-red-600">Correo o contraseña incorrectos (CA-02).</span>';
+    return;
+  }
+  S.intentos=0; S.rol=rol; S.usuario=ROLES[rol].usuario; audit('Inicio de sesión ('+rol+')');
+  S.vista = ROLES[rol].menu[0][0]; render(); reiniciarInactividad(); toast('Bienvenido/a, '+S.usuario);
+}
+function olvido(){ modal(`<h3 class="font-bold mb-2">Restablecer contraseña ${tag('RF-SIS-03')}</h3><label class="lbl">Correo registrado</label><input id="oc" class="inp mb-3" placeholder="correo@ejemplo.com"><div class="flex gap-2 justify-end"><button class="btn btn-s" onclick="cerrar()">Cancelar</button><button class="btn btn-p" onclick="cerrar();toast('Si el correo está registrado, recibirá un enlace válido por 1 hora (CA-01, CA-02).','i')">Enviar enlace</button></div>`); }
+function reiniciarInactividad(){ // RF-SIS-02: aviso a los 13 min, cierre a los 15 min
+  clearTimeout(S.timer); S.timer=setTimeout(()=>{ modal(`<h3 class="font-bold mb-2">Su sesión está por cerrarse ${tag('RF-SIS-02')}</h3><p class="text-sm text-gray-600 mb-4">No hay actividad desde hace 13 minutos. La sesión se cerrará en 2 minutos; lo que esté escribiendo se guardará como borrador.</p><div class="flex justify-end gap-2"><button class="btn btn-s" onclick="cerrar();logout()">Cerrar sesión</button><button class="btn btn-p" onclick="cerrar();reiniciarInactividad()">Continuar</button></div>`); }, 13*60e3);
+}
+function logout(){ audit('Cierre de sesión'); toast('Sesión cerrada: token invalidado (RF-SIS-02 CA-01)','i'); pantallaRoles(); }
+
+/* ============ Layout ============ */
+function render(){
+  const R=ROLES[S.rol];
+  $('#app').innerHTML = `
+  <div class="min-h-screen md:flex">
+    <aside class="md:w-60 bg-white border-r border-gray-100 p-3 md:min-h-screen">
+      <div class="flex items-center gap-2 px-2 py-2 mb-2"><i data-lucide="activity" class="w-5 h-5 text-[color:var(--brand)]"></i><b>AgendaMed</b></div>
+      <nav class="flex md:flex-col gap-1 overflow-x-auto">${R.menu.map(([k,t,i])=>`<div class="nav-i ${S.vista===k?'act':''}" onclick="ir('${k}')"><i data-lucide="${i}" class="w-4 h-4"></i><span class="whitespace-nowrap">${t}</span></div>`).join('')}</nav>
+    </aside>
+    <main class="flex-1 p-4 md:p-7 max-w-6xl">
+      <div class="flex justify-end items-center gap-2 mb-4 text-xs">
+        <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg font-semibold">${S.rol}: ${S.usuario}</span>
+        <button class="btn btn-s !py-1.5" title="Simula 13 minutos sin actividad" onclick="clearTimeout(S.timer);S.timer=setTimeout(()=>{},0);reiniciarInactividadYa()"><i data-lucide="timer" class="w-3.5 h-3.5"></i>Simular inactividad</button>
+        <button class="btn btn-s !py-1.5" onclick="logout()"><i data-lucide="log-out" class="w-3.5 h-3.5"></i>Salir</button>
+      </div>
+      <div id="vista"></div>
+    </main>
+  </div>`;
+  VISTAS[S.vista](); icons();
+}
+function reiniciarInactividadYa(){ modal(`<h3 class="font-bold mb-2">Su sesión está por cerrarse ${tag('RF-SIS-02')}</h3><p class="text-sm text-gray-600 mb-4">No hay actividad desde hace 13 minutos. La sesión se cerrará en 2 minutos; lo que esté escribiendo se guardará como borrador (CA-02, CA-05).</p><div class="flex justify-end gap-2"><button class="btn btn-s" onclick="cerrar();logout()">Cerrar sesión</button><button class="btn btn-p" onclick="cerrar();reiniciarInactividad();toast('Contador reiniciado (CA-03)','i')">Continuar</button></div>`); }
+function ir(v){ S.vista=v; render(); reiniciarInactividad(); }
+const V = h => { $('#vista').innerHTML=h; icons(); };
+
+/* ============ PACIENTE ============ */
+const VISTAS = {};
+VISTAS.buscar = () => {
+  V(`${header('Buscar disponibilidad','Elija sucursal, especialidad y tipo de visita. Solo se muestran horarios libres con más de 2 horas de anticipación.',['RF-CIT-01','RF-CIT-02'])}
+  <div class="card p-4 grid grid-cols-1 md:grid-cols-5 gap-3">
+    <div><label class="lbl">Sucursal</label><select id="bs" class="inp" onchange="habEsp()">${opts(DB.sucursales.filter(s=>s.activa).map(s=>[s.id,s.nombre]),'', 'Seleccione…')}</select></div>
+    <div><label class="lbl">Especialidad</label><select id="be" class="inp" disabled onchange="habMed()"><option value="">Primero la sucursal</option></select></div>
+    <div><label class="lbl">Tipo de visita</label><select id="bt" class="inp"><option>Primera consulta</option><option>Control</option></select></div>
+    <div><label class="lbl">Médico (opcional)</label><select id="bm" class="inp"><option value="">Cualquiera</option></select></div>
+    <div><label class="lbl">Fecha (opcional)</label><input id="bf" type="date" class="inp"></div>
+  </div>
+  <div class="mt-3 flex justify-end"><button class="btn btn-p" onclick="buscar(true)"><i data-lucide="search" class="w-4 h-4"></i>Buscar</button></div>
+  <div id="res" class="mt-4"></div>`);
+};
+function habEsp(){ const s=+$('#bs').value; const e=$('#be'); if(!s){ e.disabled=true; e.innerHTML='<option value="">Primero la sucursal</option>'; return; } const ids=new Set(DB.medicos.filter(m=>m.suc.includes(s)).flatMap(m=>m.esp)); e.disabled=false; e.innerHTML=opts(DB.especialidades.filter(x=>x.activa&&ids.has(x.id)).map(x=>[x.id,`${x.nombre} · ${money(x.tarifa)}`]),'','Seleccione…'); habMed(); }
+function habMed(){ const s=+$('#bs').value, e=+$('#be').value; $('#bm').innerHTML='<option value="">Cualquiera</option>'+opts(DB.medicos.filter(m=>m.suc.includes(s)&&(!e||m.esp.includes(e))).map(m=>[m.id,m.nombre])); }
+function buscar(portal, destino='#res', onPick='preReservar'){
+  const f={suc:+$('#bs').value, esp:+$('#be').value, med:+$('#bm').value||0, fecha:$('#bf').value, portal};
+  if(!f.suc||!f.esp){ toast('Seleccione sucursal y especialidad (CA-01)','w'); return; }
+  const t0=performance.now(); const sl=slotsLibres(f).slice(0,40); const ms=Math.round(performance.now()-t0);
+  $(destino).innerHTML = sl.length ? `<div class="card p-4"><p class="text-xs text-gray-500 mb-3">${sl.length} horarios libres · respuesta en ${ms} ms (máx. 2 s, CA-02)</p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">${sl.map(x=>`<div class="slot" onclick="${onPick}(${+x.ini},${x.med},${x.suc},${f.esp})"><b>${fmtH(x.ini)}</b><div class="text-[11px] text-gray-500">${fmtF(x.ini)}</div><div class="text-[11px]">${nom.med(x.med)}</div></div>`).join('')}</div></div>`
+    : `<div class="card p-6 text-center text-sm text-gray-500">No hay horarios disponibles con esos filtros.</div>`;
+}
+function preReservar(ts, med, suc, esp){ // RF-CIT-02 (Builder)
+  const ini=new Date(ts);
+  if(DB.citas.some(c=>c.med===med&&+c.fecha===ts&&['PRE_RESERVADA','PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado))){ toast('El horario seleccionado ya no está disponible (CA-02)','e'); return; }
+  const c = cita({pac:S.pacId, med, esp, suc, fecha:ini, estado:'PRE_RESERVADA', tarifa:DB.especialidades.find(e=>e.id===esp).tarifa, expira:new Date(Date.now()+10*60e3)});
+  audit(`Pre-reserva ${c.codigo} (CitaBuilder, expira en 10 min)`);
+  const pend = DB.citas.filter(x=>x.pac===S.pacId&&x.estado==='PENDIENTE_PAGO'&&x.fecha>new Date()).length;
+  modal(`<h3 class="font-bold mb-1">Pre-reserva ${c.codigo} ${tag('RF-CIT-02')}</h3>
+   <p class="text-sm text-gray-600 mb-3">${nom.esp(esp)} · ${nom.med(med)} · ${nom.suc(suc)}<br>${fmtFH(ini)} · ${money(c.tarifa)}</p>
+   <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm mb-4">Horario bloqueado para usted. Tiempo restante: <b id="cd">10:00</b> (CA-01)</div>
+   ${pend>=2?'<p class="text-xs text-orange-700 mb-3">Ya tiene 2 citas en PENDIENTE_PAGO: solo puede pagar en línea (CA-05).</p>':''}
+   <div class="flex flex-wrap gap-2 justify-end">
+     <button class="btn btn-s" onclick="expirar('${c.codigo}')">Simular vencimiento</button>
+     <button class="btn btn-s" ${pend>=2?'disabled':''} onclick="pagarCaja('${c.codigo}')"><i data-lucide="store" class="w-4 h-4"></i>Pagar en caja</button>
+     <button class="btn btn-p" onclick="pagoLinea('${c.codigo}')"><i data-lucide="credit-card" class="w-4 h-4"></i>Pagar en línea</button>
+   </div>`);
+  const fin=c.expira; const iv=setInterval(()=>{ const r=Math.max(0,fin-Date.now()); const el=$('#cd'); if(!el||c.estado!=='PRE_RESERVADA'){clearInterval(iv);return;} el.textContent=`${String(Math.floor(r/60e3)).padStart(2,'0')}:${String(Math.floor(r/1e3)%60).padStart(2,'0')}`; if(r===0){clearInterval(iv); expirar(c.codigo);} },1000);
+}
+const C = cod => DB.citas.find(c=>c.codigo===cod);
+function expirar(cod){ const c=C(cod); if(transicionar(c,'EXPIRADA','proceso automático')){ cerrar(); toast('La pre-reserva expiró y el horario se liberó (CA-04)','w'); } }
+function pagarCaja(cod){ const c=C(cod); if(transicionar(c,'PENDIENTE_PAGO')){ cerrar(); notif(nom.pac(c.pac),'Correo y SMS',`Cita ${c.codigo}: confirme asistencia y pague en caja antes de la atención`); toast('Cita en PENDIENTE_PAGO. Debe confirmar asistencia y pagar en caja (CA-03)','i'); } }
+function pagoLinea(cod){ // RF-PAG-01 (Adapter)
+  const c=C(cod);
+  modal(`<h3 class="font-bold mb-1">Pago en línea ${tag('RF-PAG-01','PCI DSS')}</h3><p class="text-xs text-gray-500 mb-3">Los datos de la tarjeta se envían a la pasarela; AgendaMed solo guarda los últimos 4 dígitos (CA-05).</p>
+   <p class="text-sm mb-3">Cita ${c.codigo} · <b>${money(c.tarifa)}</b></p>
+   <label class="lbl">Número de tarjeta</label><input id="tn" class="inp mb-2" value="4242 4242 4242 4242">
+   <div class="grid grid-cols-2 gap-2 mb-3"><div><label class="lbl">Vence</label><input class="inp" value="08/29"></div><div><label class="lbl">CVV</label><input class="inp" value="123"></div></div>
+   <p class="text-[11px] text-gray-400 mb-3">Prueba: una tarjeta que termina en 0000 simula un rechazo.</p>
+   <div class="flex justify-end gap-2"><button class="btn btn-s" onclick="cerrar()">Cancelar</button><button class="btn btn-p" onclick="procesarPago('${cod}')">Pagar ${money(c.tarifa)}</button></div>`);
+}
+function procesarPago(cod){
+  const c=C(cod); const n=$('#tn').value.replace(/\s/g,'');
+  if(c.pago){ toast('La cita ya tiene un pago aprobado (CA-04)','e'); return; }
+  if(c.estado==='EXPIRADA' || (c.expira && Date.now()>c.expira && c.estado==='PRE_RESERVADA')){ toast('La pre-reserva expiró; seleccione un nuevo horario (CA-03)','e'); cerrar(); return; }
+  if(n.endsWith('0000')){ toast('Pago rechazado por la pasarela: fondos insuficientes. Puede reintentar con otra tarjeta (CA-02)','e'); return; }
+  if(transicionar(c,'CONFIRMADA')){ const p=pagar(c,'Tarjeta en línea','**** '+n.slice(-4)); cerrar(); verRecibo(p.id); toast('Pago aprobado: cita CONFIRMADA (CA-01)'); }
+}
+function verRecibo(pid){ // RF-PAG-03
+  const p=DB.pagos.find(x=>x.id===pid); const c=C(p.codigo);
+  modal(`<div class="text-center"><h3 class="font-bold">Recibo ${p.recibo} ${tag('RF-PAG-03')}</h3><p class="text-[11px] text-gray-500 mb-3">Comprobante de pago. No reemplaza la factura electrónica del SRI.</p>
+   <div class="mx-auto w-28 h-28 grid grid-cols-7 gap-0.5 p-1 border rounded mb-3">${Array.from({length:49},(_,i)=>`<div class="${(i*7+p.recibo.charCodeAt(i%15))%3?'bg-gray-900':''}"></div>`).join('')}</div>
+   <table class="t text-left"><tr><td>Paciente</td><td>${nom.pac(c.pac)}</td></tr><tr><td>Cita</td><td>${c.codigo} · ${fmtFH(c.fecha)}</td></tr><tr><td>Servicio</td><td>${nom.esp(c.esp)} · ${nom.med(c.med)}</td></tr><tr><td>Forma de pago</td><td>${p.forma} ${p.ref||''}</td></tr><tr><td>Monto</td><td><b>${money(p.monto)}</b></td></tr></table>
+   <p class="text-xs text-emerald-700 mt-3">Enviado al correo del paciente (CA-02). El QR abre la página de verificación (CA-03).</p>
+   <button class="btn btn-p mt-4" onclick="cerrar()">Listo</button></div>`);
+}
+VISTAS.miscitas = () => {
+  const grupos={ 'Próximas':['PRE_RESERVADA','PENDIENTE_PAGO','CONFIRMADA'], 'Pasadas':['ATENDIDA','AUSENTE'], 'Canceladas':['CANCELADA','CANCELADA_CENTRO'] }; // errata E-03
+  const lista=DB.citas.filter(c=>c.pac===S.pacId && grupos[S.filtroCitas].includes(c.estado)).sort((a,b)=>b.fecha-a.fecha);
+  V(`${header('Mis citas','Historial administrativo ordenado por fecha descendente. Cancelar y reprogramar solo con más de 4 horas de anticipación.',['RF-PAC-05','RF-CIT-05','RF-CIT-06','RF-CIT-08'])}
+  <div class="flex gap-2 mb-3">${Object.keys(grupos).map(g=>`<button class="btn ${S.filtroCitas===g?'btn-p':'btn-s'}" onclick="S.filtroCitas='${g}';VISTAS.miscitas()">${g}</button>`).join('')}</div>
+  <div class="card overflow-x-auto"><table class="t"><thead><tr><th>Cita</th><th>Fecha</th><th>Servicio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+  ${lista.map(c=>{ const h=horasHasta(c.fecha); const activa=['PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado); const puede=activa&&h>4;
+    return `<tr><td>${c.codigo}<div class="text-[11px] text-gray-400">${c.tipo}${c.reprog?` · reprog. ${c.reprog}/2`:''}</div></td><td>${fmtFH(c.fecha)}</td><td>${nom.esp(c.esp)}<div class="text-[11px] text-gray-500">${nom.med(c.med)} · ${nom.suc(c.suc)}</div></td><td>${st(c.estado)}${c.confirmada?'<div class="text-[11px] text-emerald-700 mt-1">Asistencia confirmada</div>':''}</td>
+    <td class="space-x-1 whitespace-nowrap">${activa&&!c.confirmada&&h>0?`<button class="btn btn-s !py-1" onclick="confirmar('${c.codigo}')">Confirmar</button>`:''}
+    ${c.estado==='PENDIENTE_PAGO'?`<button class="btn btn-s !py-1" onclick="pagoLinea('${c.codigo}')">Pagar</button>`:''}
+    ${activa?`<button class="btn btn-s !py-1" ${puede?'':'disabled title="Inicia en 4 horas o menos (CA-02, errata E-02)"'} onclick="reprogramar('${c.codigo}')">Reprogramar</button><button class="btn btn-d !py-1" ${puede?'':'disabled title="Inicia en 4 horas o menos"'} onclick="cancelar('${c.codigo}')">Cancelar</button>`:''}
+    ${c.pago?`<button class="btn btn-s !py-1" onclick="verRecibo(${c.pago})"><i data-lucide="download" class="w-3.5 h-3.5"></i>Recibo</button>`:''}</td></tr>`; }).join('') || '<tr><td colspan="5" class="text-center text-gray-400 py-6">Sin citas en este grupo</td></tr>'}
+  </tbody></table></div>`);
+};
+function confirmar(cod){ const c=C(cod); c.confirmada=true; c.fconf=new Date(); audit('Confirmación de asistencia '+cod); toast('Asistencia confirmada '+fmtFH(new Date())+' (RF-CIT-08 CA-03)'); (VISTAS[S.vista])(); }
+function cancelar(cod, porCentro){
+  const c=C(cod);
+  modal(`<h3 class="font-bold mb-2">${porCentro?'Cancelar por el centro':'Cancelar cita'} ${c.codigo} ${tag(porCentro?'RF-CIT-07':'RF-CIT-05')}</h3>
+   <label class="lbl">Motivo</label><select id="cm" class="inp mb-3">${opts((porCentro?['Médico con permiso','Cierre de sucursal','Emergencia del centro']:['Viaje','Mejoría','Trabajo','Otro']).map(x=>[x,x]),'','Seleccione el motivo…')}</select>
+   ${c.pago?'<p class="text-xs text-gray-600 mb-3">La cita está pagada: se generará una solicitud de reembolso del 100 %.</p>':''}
+   <div class="flex justify-end gap-2"><button class="btn btn-s" onclick="cerrar()">Volver</button><button class="btn btn-d" onclick="confirmarCancel('${cod}',${!!porCentro})">Confirmar cancelación</button></div>`);
+}
+function confirmarCancel(cod, porCentro){
+  const c=C(cod); const m=$('#cm').value;
+  if(!m){ toast('Seleccione un motivo (CA-03)','e'); return; }
+  if(!porCentro && horasHasta(c.fecha)<=4){ toast('La cita no puede cancelarse con menos de 4 horas de anticipación (CA-02)','e'); return; }
+  if(transicionar(c, porCentro?'CANCELADA_CENTRO':'CANCELADA')){ c.motivo=m;
+    if(c.pago) DB.reembolsos.push({id:DB.reembolsos.length+1,codigo:c.codigo,monto:c.tarifa,estado:'PENDIENTE',fecha:fmtF(new Date())});
+    notif(nom.med(c.med),'Interna y correo',`Cita ${c.codigo} cancelada`); notif(nom.pac(c.pac),'Correo y SMS',`Su cita ${c.codigo} fue cancelada`);
+    cerrar(); toast('Cita cancelada y horario liberado'+(c.pago?'; reembolso del 100 % solicitado':'')); (VISTAS[S.vista])(); }
+}
+function reprogramar(cod){ // RF-CIT-06 (Prototype)
+  const c=C(cod);
+  if(c.reprog>=2 && S.rol==='Paciente'){ toast('Ya reprogramó esta cita 2 veces (CA-03)','e'); return; }
+  modal(`<h3 class="font-bold mb-1">Reprogramar ${c.codigo} ${tag('RF-CIT-06','Prototype')}</h3><p class="text-xs text-gray-500 mb-3">Misma especialidad (${nom.esp(c.esp)}). Se conserva el estado ${c.estado} y el pago.</p>
+    <div class="grid grid-cols-2 gap-2 mb-2"><select id="bs" class="inp" onchange="habMed()">${opts(DB.sucursales.map(s=>[s.id,s.nombre]),c.suc)}</select><input id="bf" type="date" class="inp"></div>
+    <select id="be" class="hidden"><option value="${c.esp}" selected></option></select><select id="bm" class="inp mb-2"><option value="">Cualquier médico</option></select>
+    <button class="btn btn-s mb-3" onclick="buscar(${S.rol==='Paciente'},'#rr','aplicarReprog_${c.codigo.replace(/-/g,'_')}')">Buscar horarios</button><div id="rr"></div>`);
+  habMed();
+  window['aplicarReprog_'+c.codigo.replace(/-/g,'_')] = (ts, med, suc) => {
+    const copia = Object.assign({}, c, {fecha:new Date(ts), med, suc});   // clonar() sobre la cita
+    const tomado = DB.citas.some(x=>x!==c&&x.med===med&&+x.fecha===ts&&['PRE_RESERVADA','PENDIENTE_PAGO','CONFIRMADA'].includes(x.estado));
+    if(tomado){ toast('El nuevo horario fue tomado; la cita original no cambia (CA-02)','e'); return; }
+    Object.assign(c, copia); c.reprog++; audit(`Reprogramación ${c.codigo} (clon aplicado)`); notif(nom.med(med),'Interna y correo',`Cita ${c.codigo} reprogramada`);
+    cerrar(); toast('Cita reprogramada: estado y pago conservados (CA-01)'); (VISTAS[S.vista])();
+  };
+}
+VISTAS.perfil = () => {
+  const p=DB.pacientes.find(x=>x.id===S.pacId);
+  V(`${header('Mi perfil','El paciente puede actualizar su contacto. La cédula, los nombres y la fecha de nacimiento no se editan desde el portal.',['RF-PAC-03','RF-PAC-02'])}
+  <div class="grid md:grid-cols-2 gap-4">
+   <div class="card p-4"><div class="grid grid-cols-2 gap-3">
+    <div><label class="lbl">Cédula</label><input class="inp bg-gray-50" value="${p.cedula}" disabled></div>
+    <div><label class="lbl">Fecha de nacimiento</label><input class="inp bg-gray-50" value="${p.nac}" disabled></div>
+    <div><label class="lbl">Nombres</label><input class="inp bg-gray-50" value="${p.nombres}" disabled></div>
+    <div><label class="lbl">Apellidos</label><input class="inp bg-gray-50" value="${p.apellidos}" disabled></div>
+    <div><label class="lbl">Correo</label><input id="pc" class="inp" value="${p.correo}"></div>
+    <div><label class="lbl">Celular (09XXXXXXXX)</label><input id="pm" class="inp" value="${p.celular}"></div></div>
+    <button class="btn btn-p mt-4" onclick="guardarPerfil()">Guardar cambios</button></div>
+   <div class="card p-4"><h3 class="font-semibold mb-2">Consentimiento de datos personales ${tag('LOPDP','RNF-12')}</h3>
+    <p class="text-sm text-gray-600">Versión ${p.consent.v} aceptada el ${p.consent.fecha} por el canal ${p.consent.canal}.</p>
+    <button class="btn btn-d mt-4" onclick="revocar()">Revocar consentimiento</button></div></div>`);
+};
+function guardarPerfil(){ const p=DB.pacientes.find(x=>x.id===S.pacId); const co=$('#pc').value.trim(), ce=$('#pm').value.trim();
+  if(!/^09\d{8}$/.test(ce)){ toast('Celular inválido: use 09XXXXXXXX','e'); return; }
+  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(co)){ toast('Correo con formato inválido','e'); return; }
+  p.celular=ce; if(co!==p.correo){ notif(co,'Correo','Enlace para confirmar su nuevo correo'); toast('Enviamos un enlace al nuevo correo; el anterior sigue activo hasta confirmar (CA-02)','i'); } else toast('Datos actualizados y registrados en la auditoría (CA-04)'); audit('Modificación de datos del paciente '+p.cedula); }
+function revocar(){ const fut=DB.citas.some(c=>c.pac===S.pacId&&['PRE_RESERVADA','PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado)&&c.fecha>new Date());
+  if(fut){ toast('Tiene citas futuras: cancélelas antes de revocar el consentimiento (RF-PAC-02 CA-04)','w'); return; }
+  toast('Consentimiento revocado: cuenta inactivada e inicio de la supresión de datos (CA-05)','i'); }
+VISTAS.avisos = () => {
+  const mias=DB.citas.filter(c=>c.pac===S.pacId&&['PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado)&&c.fecha>new Date());
+  V(`${header('Recordatorios','Se envían por correo y SMS 24 h y 4 h antes de la cita, con un enlace para confirmar asistencia.',['RF-CIT-08','Adapter'])}
+  <div class="grid gap-3">${mias.map(c=>`<div class="card p-4 flex flex-wrap justify-between items-center gap-2"><div><b>${c.codigo}</b> · ${fmtFH(c.fecha)} · ${nom.esp(c.esp)}<div class="text-xs text-gray-500">Recordatorio 24 h y 4 h · correo ${DB.pacientes[0].correo} · SMS +593${DB.pacientes[0].celular.slice(1)}</div></div><div>${c.confirmada?'<span class="st bg-emerald-100 text-emerald-800">Confirmada</span>':`<button class="btn btn-p" onclick="confirmar('${c.codigo}')">Confirmar asistencia</button>`}</div></div>`).join('')||'<div class="card p-6 text-sm text-gray-500 text-center">No tiene citas próximas.</div>'}</div>
+  <div class="card p-4 mt-4 text-xs text-gray-600"><b>Regla a 2 horas del inicio:</b> si la cita sigue en PENDIENTE_PAGO sin confirmación se cancela automáticamente y se libera el cupo (CA-04); si está CONFIRMADA se mantiene y se alerta a Recepción y al médico (CA-05).</div>`);
+};
+function registroPaciente(auto){ // RF-PAC-01 + RF-PAC-02
+  modal(`<h3 class="font-bold mb-1">Registrar paciente ${tag('RF-PAC-01','RF-PAC-02')}</h3><p class="text-xs text-gray-500 mb-3">${auto?'Autorregistro (solo mayores de 18 años).':'Registro desde Recepción: el paciente recibirá un enlace de activación.'}</p>
+   <div class="grid grid-cols-2 gap-2">
+    <div><label class="lbl">Cédula</label><input id="rc" class="inp" placeholder="10 dígitos"></div><div><label class="lbl">Fecha de nacimiento</label><input id="rn" type="date" class="inp"></div>
+    <div><label class="lbl">Nombres</label><input id="rno" class="inp"></div><div><label class="lbl">Apellidos</label><input id="ra" class="inp"></div>
+    <div><label class="lbl">Correo</label><input id="rco" class="inp"></div><div><label class="lbl">Celular</label><input id="rce" class="inp" placeholder="09XXXXXXXX"></div></div>
+   <label class="flex gap-2 items-start text-xs mt-3"><input id="rok" type="checkbox"> Acepto el tratamiento de mis datos personales según la LOPDP (texto v1.0).</label>
+   <div class="flex justify-end gap-2 mt-4"><button class="btn btn-s" onclick="cerrar()">Cancelar</button><button class="btn btn-p" onclick="guardarPaciente(${auto})">Registrar</button></div>`);
+}
+function guardarPaciente(auto){
+  const ced=$('#rc').value.trim(), co=$('#rco').value.trim(), ce=$('#rce').value.trim(), nac=$('#rn').value;
+  if(!modulo10(ced)) return toast('Cédula inválida (CA-01)','e');
+  if(DB.pacientes.some(p=>p.cedula===ced)) return toast('Paciente ya registrado (CA-02)','e');
+  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(co)||DB.pacientes.some(p=>p.correo===co)) return toast('Correo inválido o ya registrado (CA-03)','e');
+  if(!/^09\d{8}$/.test(ce)) return toast('Celular inválido: 09XXXXXXXX (CA-03)','e');
+  if(!$('#rno').value||!$('#ra').value||!nac) return toast('Complete nombres, apellidos y fecha de nacimiento','e');
+  const edad=(Date.now()-new Date(nac))/31557600000; if(auto&&edad<18) return toast('Menor de edad: debe acercarse a Recepción (CA-04)','e');
+  if(!$('#rok').checked) return toast('Debe aceptar el consentimiento para completar el registro (CA-05)','e');
+  DB.pacientes.push({id:DB.pacientes.length+1,cedula:ced,nombres:$('#rno').value,apellidos:$('#ra').value,nac,correo:co,celular:ce,consent:{v:'1.0',fecha:fmtFH(new Date()),canal:auto?'Portal':'Recepción'},activo:true});
+  audit('Registro de paciente '+ced); notif(co,'Correo','Enlace de activación de su cuenta'); cerrar(); toast('Paciente registrado; enlace de activación enviado (CA-06)'); if(S.vista==='rpac') VISTAS.rpac();
+}
+
+/* ============ RECEPCIÓN ============ */
+VISTAS.rpac = () => {
+  V(`${header('Pacientes','Búsqueda por cédula o correo/celular (exacta) o por nombre (parcial, mínimo 3 caracteres). Resultados paginados de 100 en 100.',['RF-PAC-04','RF-PAC-01','RF-PAC-03'])}
+  <div class="card p-4 flex flex-wrap gap-2"><input id="q" class="inp flex-1" placeholder="Cédula, nombre, correo o celular"><button class="btn btn-p" onclick="buscarPac()"><i data-lucide="search" class="w-4 h-4"></i>Buscar</button><button class="btn btn-s" onclick="registroPaciente(false)"><i data-lucide="user-plus" class="w-4 h-4"></i>Nuevo paciente</button></div>
+  <div id="pr" class="mt-4"></div>`);
+};
+function filtrarPac(q){ q=q.trim().toLowerCase(); if(/^\d{10}$/.test(q)) return DB.pacientes.filter(p=>p.cedula===q||p.celular===q); if(q.includes('@')) return DB.pacientes.filter(p=>p.correo.toLowerCase()===q); if(q.length<3) return null; return DB.pacientes.filter(p=>(p.nombres+' '+p.apellidos).toLowerCase().includes(q)); }
+function buscarPac(){ const r=filtrarPac($('#q').value); if(r===null) return toast('Ingrese al menos 3 caracteres (CA-02)','w');
+  $('#pr').innerHTML = r.length? `<div class="card overflow-x-auto"><table class="t"><tr><th>Cédula</th><th>Paciente</th><th>Contacto</th><th></th></tr>${r.slice(0,100).map(p=>`<tr><td>${p.cedula}</td><td>${p.nombres} ${p.apellidos}</td><td>${p.correo}<div class="text-[11px] text-gray-500">${p.celular}</div></td><td><button class="btn btn-s !py-1" onclick="editarPac(${p.id})">Modificar</button></td></tr>`).join('')}</table></div>`
+   : `<div class="card p-5 text-sm">No se encontraron pacientes. <button class="btn btn-p ml-2" onclick="registroPaciente(false)">Registrar uno nuevo</button> (CA-04)</div>`; icons(); }
+function editarPac(id){ const p=DB.pacientes.find(x=>x.id===id);
+  modal(`<h3 class="font-bold mb-3">Modificar paciente ${tag('RF-PAC-03')}</h3><label class="lbl">Cédula (no editable, CA-01)</label><input class="inp bg-gray-50 mb-2" value="${p.cedula}" disabled>
+  <div class="grid grid-cols-2 gap-2"><div><label class="lbl">Nombres</label><input id="en" class="inp" value="${p.nombres}"></div><div><label class="lbl">Apellidos</label><input id="ea" class="inp" value="${p.apellidos}"></div><div><label class="lbl">Correo</label><input id="ec" class="inp" value="${p.correo}"></div><div><label class="lbl">Celular</label><input id="em" class="inp" value="${p.celular}"></div></div>
+  <div class="flex justify-end gap-2 mt-4"><button class="btn btn-s" onclick="cerrar()">Cancelar</button><button class="btn btn-p" onclick="(()=>{const p=DB.pacientes.find(x=>x.id===${id}); if(!/^09\\d{8}$/.test($('#em').value)) return toast('Celular inválido','e'); p.nombres=$('#en').value;p.apellidos=$('#ea').value;p.celular=$('#em').value; if($('#ec').value!==p.correo) toast('Enlace de confirmación enviado al nuevo correo (CA-02)','i'); audit('Modificación del paciente '+p.cedula); cerrar(); toast('Paciente actualizado (CA-04)'); buscarPac();})()">Guardar</button></div>`); }
+function selectorPaciente(){ return `<div><label class="lbl">Paciente</label><select id="sp" class="inp">${opts(DB.pacientes.map(p=>[p.id,`${p.cedula} · ${p.nombres} ${p.apellidos}`]))}</select></div>`; }
+VISTAS.ragendar = () => {
+  V(`${header('Agendar cita por Recepción','Para pacientes que llaman o llegan a cualquier sucursal. La cita se crea en PENDIENTE_PAGO.',['RF-CIT-03','Builder'])}
+  <div class="card p-4 grid md:grid-cols-5 gap-3">${selectorPaciente()}
+    <div><label class="lbl">Sucursal</label><select id="bs" class="inp" onchange="habEsp()">${opts(DB.sucursales.map(s=>[s.id,s.nombre]),'','Seleccione…')}</select></div>
+    <div><label class="lbl">Especialidad</label><select id="be" class="inp" disabled onchange="habMed()"><option>Primero la sucursal</option></select></div>
+    <div><label class="lbl">Médico</label><select id="bm" class="inp"><option value="">Cualquiera</option></select></div>
+    <div><label class="lbl">Fecha</label><input id="bf" type="date" class="inp"></div></div>
+  <div class="mt-3 flex justify-end"><button class="btn btn-p" onclick="buscar(false,'#res','agendarRecep')">Buscar horarios</button></div><div id="res" class="mt-4"></div>`);
+};
+function agendarRecep(ts, med, suc, esp){
+  if(DB.citas.some(c=>c.med===med&&+c.fecha===ts&&['PRE_RESERVADA','PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado))) return toast('El horario seleccionado ya no está disponible (CA-04)','e');
+  const pac=+$('#sp').value; const ini=new Date(ts);
+  const c=cita({pac, med, esp, suc, fecha:ini, estado:'PENDIENTE_PAGO', tarifa:DB.especialidades.find(e=>e.id===esp).tarifa, tipo:'Recepción', agendadaPor:'Recepcionista María Paz', confirmada:horasHasta(ini)<2});
+  audit(`Cita ${c.codigo} agendada por Recepción (DirectorCita.citaRecepcion)`); notif(nom.pac(pac),'Correo y SMS',`Cita ${c.codigo} el ${fmtFH(ini)}`);
+  toast(`Cita ${c.codigo} en PENDIENTE_PAGO · "Agendada por: Recepcionista María Paz" · correo y SMS enviados${c.confirmada?' · asistencia confirmada (inicia en menos de 2 h)':''}`); buscar(false,'#res','agendarRecep');
+}
+VISTAS.walkin = () => {
+  V(`${header('Agendar walk-in','Paciente que llega sin cita. Solo en sucursales que atienden walk-in y solo para el día en curso; se cobra en caja en el mismo acto.',['RF-CIT-04','RF-PAG-02'])}
+  <div class="card p-4 grid md:grid-cols-4 gap-3">${selectorPaciente()}
+   <div><label class="lbl">Sucursal</label><select id="ws" class="inp" onchange="VISTAS._wk()">${opts(DB.sucursales.map(s=>[s.id,s.nombre+(s.walkin?' (walk-in)':'')]),3)}</select></div>
+   <div><label class="lbl">Especialidad</label><select id="we" class="inp">${opts(DB.especialidades.map(e=>[e.id,e.nombre]),1)}</select></div>
+   <div><label class="lbl">Fecha</label><input id="wf" type="date" class="inp" value="${new Date().toISOString().slice(0,10)}"></div></div>
+  <div id="wmsg" class="mt-3"></div>`); VISTAS._wk();
+};
+VISTAS._wk = () => { const s=DB.sucursales.find(x=>x.id==$('#ws').value); $('#wmsg').innerHTML = s.walkin ? `<button class="btn btn-p" onclick="walkin()"><i data-lucide="zap" class="w-4 h-4"></i>Proponer primer horario libre y cobrar</button>` : `<div class="card p-4 text-sm text-gray-500">La sucursal ${s.nombre} no tiene activo el indicador "Atiende walk-in": la opción no está habilitada (CA-01).</div>`; icons(); };
+function walkin(){
+  if($('#wf').value!==new Date().toISOString().slice(0,10)) return toast('El walk-in solo se agenda para el día en curso (CA-02)','e');
+  const suc=+$('#ws').value, esp=+$('#we').value; const sl=slotsLibres({suc,esp,fecha:new Date().toISOString().slice(0,10),portal:false})[0];
+  if(!sl) return toast('No hay horarios libres hoy para esa especialidad','w');
+  const c=cita({pac:+$('#sp').value, med:sl.med, esp, suc, fecha:sl.ini, estado:'CONFIRMADA', tarifa:DB.especialidades.find(e=>e.id===esp).tarifa, tipo:'Walk-in', confirmada:true});
+  const p=pagar(c,'Efectivo en caja',''); notif(nom.med(sl.med),'Interna y correo',`Walk-in ${c.codigo} a las ${fmtH(sl.ini)}`); audit(`Walk-in ${c.codigo} (DirectorCita.citaWalkIn)`);
+  verRecibo(p.id); toast(`Walk-in ${c.codigo} CONFIRMADA con ${nom.med(sl.med)} a las ${fmtH(sl.ini)}; médico notificado (CA-03)`);
+}
+VISTAS.caja = () => {
+  V(`${header('Cobro en caja','Busque por cédula para ver solo las citas en PENDIENTE_PAGO.',['RF-PAG-02','RF-PAG-03'])}
+  <div class="card p-4 flex gap-2"><input id="cc" class="inp" placeholder="Cédula del paciente" value="1710034065"><button class="btn btn-p" onclick="pendientes()">Buscar</button></div><div id="cr" class="mt-4"></div>`);
+};
+function pendientes(){ const p=DB.pacientes.find(x=>x.cedula===$('#cc').value.trim()); if(!p) return toast('Paciente no encontrado','w');
+  const l=DB.citas.filter(c=>c.pac===p.id&&c.estado==='PENDIENTE_PAGO');
+  $('#cr').innerHTML = l.length? `<div class="card overflow-x-auto"><table class="t"><tr><th>Cita</th><th>Fecha</th><th>Servicio</th><th>Monto</th><th></th></tr>${l.map(c=>`<tr><td>${c.codigo}</td><td>${fmtFH(c.fecha)}</td><td>${nom.esp(c.esp)}</td><td>${money(c.tarifa)}</td><td><button class="btn btn-p !py-1" onclick="cobrar('${c.codigo}')">Cobrar</button></td></tr>`).join('')}</table></div>` : '<div class="card p-5 text-sm text-gray-500">El paciente no tiene citas pendientes de pago (CA-01).</div>'; }
+function cobrar(cod){ const c=C(cod);
+  modal(`<h3 class="font-bold mb-2">Cobrar ${c.codigo} · ${money(c.tarifa)} ${tag('RF-PAG-02')}</h3><label class="lbl">Forma de pago</label><select id="fp" class="inp mb-2" onchange="$('#fx').innerHTML=this.value==='Efectivo'?'<label class=lbl>Monto recibido</label><input id=fm class=inp value=${c.tarifa}>':'<label class=lbl>'+(this.value==='Tarjeta'?'N.º de voucher':'N.º de comprobante')+'</label><input id=fr class=inp>'"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select>
+  <div id="fx"><label class="lbl">Monto recibido</label><input id="fm" class="inp" value="${c.tarifa}"></div>
+  <div class="flex justify-end gap-2 mt-4"><button class="btn btn-s" onclick="cerrar()">Cancelar</button><button class="btn btn-p" onclick="registrarCobro('${cod}')">Registrar pago</button></div>`); }
+function registrarCobro(cod){ const c=C(cod), f=$('#fp').value;
+  if(f==='Efectivo' && +$('#fm').value < c.tarifa) return toast('El monto recibido es menor al de la cita (CA-02)','e');
+  if(f!=='Efectivo' && !$('#fr').value.trim()) return toast(`Falta el número de ${f==='Tarjeta'?'voucher':'comprobante'} (CA-03)`,'e');
+  if(transicionar(c,'CONFIRMADA')){ const p=pagar(c,f+' en caja', f==='Efectivo'?'':$('#fr').value); verRecibo(p.id); toast('Pago registrado: cita CONFIRMADA (CA-04)'); pendientes(); } }
+VISTAS.gestion = () => {
+  const act=DB.citas.filter(c=>['PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado)&&c.fecha>new Date()).sort((a,b)=>a.fecha-b.fecha);
+  V(`${header('Cancelar o reprogramar citas','A pedido del paciente (más de 4 h) o por causas del centro (en cualquier momento).',['RF-CIT-05','RF-CIT-06','RF-CIT-07'])}
+  <div class="card p-4 mb-4 flex flex-wrap gap-2 items-end"><div><label class="lbl">Cancelación masiva por el centro: médico</label><select id="mm" class="inp">${opts(DB.medicos.map(m=>[m.id,m.nombre]))}</select></div><div><label class="lbl">Fecha</label><input id="mf" type="date" class="inp" value="${d(2,0).toISOString().slice(0,10)}"></div><button class="btn btn-d" onclick="masiva()">Cancelar todas por el centro</button></div>
+  <div class="card overflow-x-auto"><table class="t"><tr><th>Cita</th><th>Paciente</th><th>Fecha</th><th>Estado</th><th></th></tr>${act.map(c=>`<tr><td>${c.codigo}</td><td>${nom.pac(c.pac)}</td><td>${fmtFH(c.fecha)}<div class="text-[11px] text-gray-500">${nom.med(c.med)}</div></td><td>${st(c.estado)}</td><td class="whitespace-nowrap space-x-1"><button class="btn btn-s !py-1" ${horasHasta(c.fecha)>4?'':'disabled'} onclick="reprogramar('${c.codigo}')">Reprogramar</button><button class="btn btn-s !py-1" ${horasHasta(c.fecha)>4?'':'disabled'} onclick="cancelar('${c.codigo}')">Cancelar (paciente)</button><button class="btn btn-d !py-1" onclick="cancelar('${c.codigo}',true)">Por el centro</button></td></tr>`).join('')}</table></div>`);
+};
+function masiva(){ const m=+$('#mm').value, f=$('#mf').value; const l=DB.citas.filter(c=>c.med===m&&c.fecha.toISOString().slice(0,10)===f&&['PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado));
+  if(!l.length) return toast('Ese médico no tiene citas activas en esa fecha','w');
+  l.forEach(c=>{ transicionar(c,'CANCELADA_CENTRO'); c.motivo='Cancelación masiva'; if(c.pago) DB.reembolsos.push({id:DB.reembolsos.length+1,codigo:c.codigo,monto:c.tarifa,estado:'PENDIENTE',fecha:fmtF(new Date())}); notif(nom.pac(c.pac),'Correo y SMS',`Su cita ${c.codigo} fue cancelada por el centro`); });
+  toast(`${l.length} citas pasaron a CANCELADA_CENTRO; reembolsos generados y pacientes notificados (CA-02, CA-03)`); VISTAS.gestion(); }
+VISTAS.alertas = () => {
+  const l=DB.citas.filter(c=>['PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado)&&!c.confirmada&&horasHasta(c.fecha)>0&&horasHasta(c.fecha)<=2);
+  V(`${header('Alertas de asistencia','Citas que inician en 2 horas o menos sin confirmación de asistencia.',['RF-CIT-08'])}
+  <div class="card overflow-x-auto"><table class="t"><tr><th>Cita</th><th>Paciente</th><th>Hora</th><th>Estado</th><th>Acción del sistema</th></tr>${l.map(c=>`<tr><td>${c.codigo}</td><td>${nom.pac(c.pac)}</td><td>${fmtH(c.fecha)}</td><td>${st(c.estado)}</td><td>${c.estado==='PENDIENTE_PAGO'?`<button class="btn btn-d !py-1" onclick="autoCancel('${c.codigo}')">Ejecutar cancelación automática (CA-04)</button>`:'<span class="text-amber-700 text-xs font-semibold">Se mantiene y se alerta al médico (CA-05)</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="text-center text-gray-400 py-6">Sin alertas</td></tr>'}</table></div>`);
+};
+function autoCancel(cod){ const c=C(cod); if(transicionar(c,'CANCELADA','proceso automático')){ notif(nom.pac(c.pac),'Correo y SMS',`Su cita ${c.codigo} fue cancelada por falta de confirmación`); toast('Cita cancelada automáticamente y cupo liberado (CA-04)'); VISTAS.alertas(); } }
+
+/* ============ MÉDICO ============ */
+VISTAS.agenda = () => {
+  const hoy=new Date().toDateString(); const l=DB.citas.filter(c=>c.med===S.medId&&c.fecha.toDateString()===hoy&&!['EXPIRADA','PRE_RESERVADA'].includes(c.estado)).sort((a,b)=>a.fecha-b.fecha);
+  const prox=DB.citas.filter(c=>c.med===S.medId&&c.fecha>new Date()&&c.fecha.toDateString()!==hoy&&(c.fecha-new Date())<30*864e5&&['PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado)).length;
+  V(`${header('Agenda del día',`${fmtF(new Date())} · ${l.length} citas hoy · ${prox} en los próximos 30 días`,['RF-DIS-03','RF-DIS-04'])}
+  <div class="card overflow-x-auto"><table class="t"><tr><th>Hora</th><th>Paciente</th><th>Especialidad</th><th>Estado</th><th>Registrar</th></tr>${l.map(c=>{ const min=(new Date()-c.fecha)/6e4; const alerta=!c.confirmada&&horasHasta(c.fecha)<=2&&horasHasta(c.fecha)>0;
+    return `<tr class="${alerta?'bg-amber-50':''}"><td><b>${fmtH(c.fecha)}</b>${alerta?'<div class="text-[11px] text-amber-700 font-semibold">⚠ Sin confirmar (CA-02)</div>':''}</td><td>${nom.pac(c.pac)}</td><td>${nom.esp(c.esp)}</td><td>${st(c.estado)}</td>
+    <td class="whitespace-nowrap space-x-1">${['CONFIRMADA','PENDIENTE_PAGO'].includes(c.estado)?`<button class="btn btn-s !py-1" onclick="atender('${c.codigo}')">Atendida</button><button class="btn btn-s !py-1" ${min>=15?'':'disabled title="Disponible 15 min después del inicio (CA-02)"'} onclick="ausente('${c.codigo}')">Ausente</button>`:''}
+    ${['ATENDIDA','AUSENTE'].includes(c.estado)?`<button class="btn btn-s !py-1" onclick="corregir('${c.codigo}')">Corregir (24 h)</button>`:''}</td></tr>`; }).join('')||'<tr><td colspan="5" class="text-center text-gray-400 py-6">Sin citas hoy</td></tr>'}</table></div>
+  <div class="flex justify-end mt-3"><button class="btn btn-s" onclick="cierreJornada()"><i data-lucide="moon" class="w-4 h-4"></i>Simular cierre de jornada (CA-04)</button></div>`);
+};
+function atender(cod){ const c=C(cod); if(c.fecha>new Date()) return toast('La hora de inicio aún no llega','w'); if(c.estado==='PENDIENTE_PAGO') return toast('No se puede marcar ATENDIDA: el pago está pendiente (CA-03)','e'); if(transicionar(c,'ATENDIDA')){ c.freg=new Date(); toast('Cita ATENDIDA (CA-01)'); VISTAS.agenda(); } }
+function ausente(cod){ const c=C(cod); if(transicionar(c,'AUSENTE')){ c.freg=new Date(); toast('Cita marcada AUSENTE'); VISTAS.agenda(); } }
+function corregir(cod){ const c=C(cod); if((new Date()-c.fecha)/36e5>24) return toast('Pasaron más de 24 horas: no se puede corregir (errata E-01)','e'); const m=prompt('Motivo de la corrección'); if(!m) return; const nuevo=c.estado==='ATENDIDA'?'AUSENTE':'ATENDIDA'; audit(`Corrección ${c.codigo}: ${c.estado} → ${nuevo}. Motivo: ${m}`); c.estado=nuevo; toast('Registro corregido y auditado (RF-DIS-04 CA-05, errata E-01)'); VISTAS.agenda(); }
+function cierreJornada(){ const hoy=new Date().toDateString(); const l=DB.citas.filter(c=>c.med===S.medId&&c.fecha.toDateString()===hoy&&c.fecha<new Date()&&['CONFIRMADA','PENDIENTE_PAGO'].includes(c.estado)); l.forEach(c=>transicionar(c,'AUSENTE','cierre de jornada')); toast(`${l.length} citas sin registro pasaron a AUSENTE`); VISTAS.agenda(); }
+VISTAS.dispo = () => {
+  const l=DB.bloques.filter(b=>b.med===S.medId).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  V(`${header('Mi disponibilidad','Los bloques se validan contra el horario global, las excepciones, el consultorio y sus otros bloques. Puede replicar un bloque semanal desde una plantilla.',['RF-DIS-01','RF-DIS-02','Prototype'])}
+  <div class="card p-4 grid md:grid-cols-6 gap-3 items-end">
+    <div><label class="lbl">Fecha</label><input id="df" type="date" class="inp" value="${d(8,0).toISOString().slice(0,10)}"></div>
+    <div><label class="lbl">Desde</label><input id="dd" type="number" min="0" max="23" class="inp" value="9"></div>
+    <div><label class="lbl">Hasta</label><input id="dh" type="number" min="1" max="24" class="inp" value="12"></div>
+    <div><label class="lbl">Consultorio</label><select id="dc" class="inp">${opts(DB.consultorios.filter(c=>c.suc===1).map(c=>[c.id,'Matriz Sur · '+c.codigo]))}</select></div>
+    <div><label class="lbl">Repetir (semanas)</label><input id="dr" type="number" min="1" max="12" class="inp" value="1"></div>
+    <button class="btn btn-p" onclick="nuevoBloque()">Registrar</button></div>
+  <div class="card overflow-x-auto mt-4"><table class="t"><tr><th>Fecha</th><th>Horario</th><th>Sucursal / consultorio</th><th>Citas</th><th></th></tr>${l.map(b=>{ const n=DB.citas.filter(c=>c.med===b.med&&c.fecha.toISOString().slice(0,10)===b.fecha&&['PRE_RESERVADA','PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado)).length;
+    return `<tr><td>${b.fecha}</td><td>${b.ini}:00 – ${b.fin}:00</td><td>${nom.suc(b.suc)} · ${DB.consultorios.find(c=>c.id===b.con)?.codigo||''}</td><td>${n}</td><td class="space-x-1 whitespace-nowrap"><button class="btn btn-s !py-1" onclick="modBloque(${b.id},${n})">Reducir</button><button class="btn btn-d !py-1" onclick="delBloque(${b.id},${n})">Eliminar</button></td></tr>`;}).join('')}</table></div>`);
+};
+function nuevoBloque(){ const f=$('#df').value, a=+$('#dd').value, b=+$('#dh').value, con=+$('#dc').value, rep=+$('#dr').value;
+  if(rep<1||rep>12) return toast('La recurrencia es de 1 a 12 semanas','e');
+  const plantilla={med:S.medId,suc:1,con,fecha:f,ini:a,fin:b}; const nuevos=[];
+  for(let i=0;i<rep;i++){ const copia=Object.assign({},plantilla); const x=new Date(f+'T00:00'); x.setDate(x.getDate()+7*i); copia.fecha=x.toISOString().slice(0,10); // clonar() de la plantilla
+    const h=DB.horario[x.getDay()]; if(!h||a<+h[0].slice(0,2)||b>+h[1].slice(0,2)||a>=b||DB.excepciones.some(e=>e.fecha===copia.fecha)) return toast(`${copia.fecha}: fuera del horario global o en fecha de excepción (CA-01)`,'e');
+    if(DB.bloques.some(o=>o.con===con&&o.fecha===copia.fecha&&o.med!==S.medId&&a<o.fin&&b>o.ini)) return toast('El consultorio ya está asignado en ese horario (CA-02)','e');
+    if(DB.bloques.some(o=>o.med===S.medId&&o.fecha===copia.fecha&&a<o.fin&&b>o.ini)) return toast(`${copia.fecha}: se cruza con otro bloque suyo (CA-03)`,'e');
+    nuevos.push(copia); }
+  nuevos.forEach(n=>DB.bloques.push(Object.assign(n,{id:DB.bloques.length+1}))); audit(`Registro de ${nuevos.length} bloque(s) desde plantilla (Prototype)`); toast(`${nuevos.length} bloque(s) publicados en la búsqueda (CA-04)`); VISTAS.dispo(); }
+function delBloque(id,n){ if(n>0) return toast('El bloque tiene citas reservadas: reasígnelas antes de eliminarlo (CA-02)','e'); const b=DB.bloques.find(x=>x.id===id); DB.bloques=DB.bloques.filter(x=>x.id!==id); audit(`Bloque eliminado ${b.fecha} ${b.ini}-${b.fin}`); toast('Bloque eliminado; sus horarios ya no aparecen en la búsqueda (CA-01)'); VISTAS.dispo(); }
+function modBloque(id,n){ if(n>0) return toast('El bloque tiene citas reservadas: no se puede reducir (CA-02)','e'); const b=DB.bloques.find(x=>x.id===id); const ant=`${b.ini}-${b.fin}`; b.fin=Math.max(b.ini+1,b.fin-1); audit(`Bloque ${b.fecha}: ${ant} → ${b.ini}-${b.fin}`); toast('Bloque modificado; valores anterior y nuevo en la auditoría (CA-03)'); VISTAS.dispo(); }
+VISTAS.mispac = () => {
+  const ids=[...new Set(DB.citas.filter(c=>c.med===S.medId).map(c=>c.pac))];
+  V(`${header('Mis pacientes','Solo aparecen pacientes que tuvieron cita con usted. El historial no muestra datos de pago ni información clínica.',['RF-PAC-04','RF-PAC-05'])}
+  <div class="grid gap-3">${ids.map(id=>{ const p=DB.pacientes.find(x=>x.id===id); const h=DB.citas.filter(c=>c.pac===id&&c.med===S.medId).sort((a,b)=>b.fecha-a.fecha);
+    return `<div class="card p-4"><b>${p.nombres} ${p.apellidos}</b> <span class="text-xs text-gray-500">${p.cedula}</span><table class="t mt-2"><tr><th>Fecha</th><th>Especialidad</th><th>Estado</th></tr>${h.map(c=>`<tr><td>${fmtFH(c.fecha)}</td><td>${nom.esp(c.esp)}</td><td>${st(c.estado)}</td></tr>`).join('')}</table></div>`; }).join('')}</div>`);
+};
+VISTAS.mnotif = () => {
+  const l=DB.notifs.filter(n=>n.dest===nom.med(S.medId));
+  V(`${header('Notificaciones','Citas nuevas, canceladas o reprogramadas. Llegan como notificación interna y por correo (sin SMS, errata E-05).',['RF-DIS-05','Adapter'])}
+  <div class="card divide-y">${l.map(n=>`<div class="p-3 text-sm flex justify-between"><span>${n.msg}</span><span class="text-xs text-gray-500">${n.canal} · ${fmtFH(n.fecha)}</span></div>`).join('')||'<div class="p-6 text-sm text-gray-500 text-center">Sin notificaciones. Agende, cancele o reprograme una cita del Dr. Carlos Pérez para verlas aquí.</div>'}</div>`);
+};
+
+/* ============ ADMINISTRADOR ============ */
+function tablaCrud(t, sub, rfs, cols, filas, form){ V(`${header(t,sub,rfs)}${form?`<div class="card p-4 mb-4">${form}</div>`:''}<div class="card overflow-x-auto"><table class="t"><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${filas}</table></div>`); }
+VISTAS.usuarios = () => tablaCrud('Usuarios del personal','Cada cuenta tiene un único rol. La contraseña temporal se envía al correo y se cambia en el primer ingreso.',['RF-SIS-04'],['Correo','Rol','Estado',''],
+  DB.usuarios.map(u=>`<tr><td>${u.correo}</td><td>${u.rol}</td><td>${u.bloqueada?'<span class="st bg-red-100 text-red-700">Bloqueada</span>':u.activo?'<span class="st bg-emerald-100 text-emerald-800">Activa</span>':'<span class="st bg-gray-100">Inactiva</span>'}</td><td class="space-x-1">${u.bloqueada?`<button class="btn btn-s !py-1" onclick="desbloquear(${u.id})">Desbloquear</button>`:''}<button class="btn btn-s !py-1" onclick="inactivarU(${u.id})">${u.activo?'Inactivar':'Activar'}</button></td></tr>`).join(''),
+  `<div class="grid md:grid-cols-3 gap-2 items-end"><div><label class="lbl">Correo</label><input id="uc" class="inp"></div><div><label class="lbl">Rol</label><select id="ur" class="inp"><option>Recepcionista</option><option>Médico</option><option>Administrador</option><option>Director General</option></select></div><button class="btn btn-p" onclick="nuevoU()">Registrar</button></div>`);
+function nuevoU(){ const c=$('#uc').value.trim(); if(!c) return toast('Falta el correo (CA-01)','e'); if(DB.usuarios.some(u=>u.correo===c)) return toast('Correo ya registrado (CA-02)','e'); DB.usuarios.push({id:DB.usuarios.length+1,correo:c,rol:$('#ur').value,activo:true}); audit('Alta de usuario '+c); toast('Cuenta creada; contraseña temporal enviada (CA-03, CA-04)'); VISTAS.usuarios(); }
+function desbloquear(id){ const o=prompt('Observación de verificación de identidad (obligatoria)'); if(!o) return toast('Registre la observación para desbloquear (CA-06)','e'); DB.usuarios.find(u=>u.id===id).bloqueada=false; audit('Desbloqueo de cuenta: '+o); toast('Cuenta desbloqueada'); VISTAS.usuarios(); }
+function inactivarU(id){ const u=DB.usuarios.find(x=>x.id===id); if(u.rol==='Administrador'&&u.activo&&DB.usuarios.filter(x=>x.rol==='Administrador'&&x.activo).length===1) return toast('No se puede inactivar al único Administrador activo (CA-07)','e'); u.activo=!u.activo; audit((u.activo?'Activación':'Inactivación')+' de '+u.correo); toast(u.activo?'Cuenta activada':'Cuenta inactivada; su historial se conserva (CA-05)'); VISTAS.usuarios(); }
+VISTAS.sucursales = () => tablaCrud('Sucursales','Nombre único de 3 a 50 caracteres; teléfono de 9 o 10 dígitos que inicia en 0.',['RF-CFG-01'],['Nombre','Dirección','Teléfono','Walk-in','Estado',''],
+  DB.sucursales.map(s=>`<tr><td>${s.nombre}</td><td>${s.direccion}</td><td>${s.telefono}</td><td>${s.walkin?'Sí':'No'}</td><td>${s.activa?'Activa':'Inactiva'}</td><td><button class="btn btn-s !py-1" onclick="inactSuc(${s.id})">Inactivar</button></td></tr>`).join(''),
+  `<div class="grid md:grid-cols-5 gap-2 items-end"><div><label class="lbl">Nombre</label><input id="sn" class="inp"></div><div><label class="lbl">Dirección</label><input id="sd" class="inp"></div><div><label class="lbl">Teléfono</label><input id="st" class="inp"></div><label class="text-xs flex gap-2"><input id="sw" type="checkbox">Atiende walk-in</label><button class="btn btn-p" onclick="nuevaSuc()">Registrar</button></div>`);
+function nuevaSuc(){ const n=$('#sn').value.trim(), t=$('#st').value.trim(); if(n.length<3||n.length>50||DB.sucursales.some(s=>s.nombre.toLowerCase()===n.toLowerCase())) return toast('Nombre duplicado o fuera de 3 a 50 caracteres (CA-01)','e'); if(!/^0\d{8,9}$/.test(t)) return toast('Teléfono con formato inválido (CA-02)','e'); DB.sucursales.push({id:DB.sucursales.length+1,nombre:n,direccion:$('#sd').value,telefono:t,walkin:$('#sw').checked,activa:true}); audit('Alta de sucursal '+n); toast('Sucursal registrada y disponible (CA-04)'); VISTAS.sucursales(); }
+function inactSuc(id){ if(DB.citas.some(c=>c.suc===id&&c.fecha>new Date()&&['PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado))) return toast('La sucursal tiene citas futuras: reasígnelas antes de inactivarla (CA-03)','e'); DB.sucursales.find(s=>s.id===id).activa=false; toast('Sucursal inactivada'); VISTAS.sucursales(); }
+VISTAS.consultorios = () => tablaCrud('Consultorios','Código con máscara CON-NN, único dentro de cada sucursal.',['RF-CFG-02'],['Sucursal','Código','Estado',''],
+  DB.consultorios.map(c=>`<tr><td>${nom.suc(c.suc)}</td><td>${c.codigo}</td><td>${c.activo?'Activo':'Inactivo'}</td><td><button class="btn btn-s !py-1" onclick="inactCon(${c.id})">Inactivar</button></td></tr>`).join(''),
+  `<div class="grid md:grid-cols-3 gap-2 items-end"><div><label class="lbl">Sucursal</label><select id="cs" class="inp">${opts(DB.sucursales.map(s=>[s.id,s.nombre]))}</select></div><div><label class="lbl">Código</label><input id="cco" class="inp" placeholder="CON-03"></div><button class="btn btn-p" onclick="nuevoCon()">Registrar</button></div>`);
+function nuevoCon(){ const s=+$('#cs').value, c=$('#cco').value.trim().toUpperCase(); if(!/^CON-\d{2}$/.test(c)||DB.consultorios.some(x=>x.suc===s&&x.codigo===c)) return toast('Código inválido o repetido en la sucursal (CA-01)','e'); DB.consultorios.push({id:DB.consultorios.length+1,suc:s,codigo:c,activo:true}); toast('Consultorio registrado (CA-03)'); VISTAS.consultorios(); }
+function inactCon(id){ if(DB.bloques.some(b=>b.con===id&&b.fecha>=new Date().toISOString().slice(0,10))) return toast('El consultorio tiene disponibilidad asignada (CA-02)','e'); DB.consultorios.find(c=>c.id===id).activo=false; toast('Consultorio inactivado'); VISTAS.consultorios(); }
+VISTAS.especialidades = () => tablaCrud('Especialidades','Duración de la cita y tarifa base. Cambiar la tarifa no afecta a las citas ya creadas.',['RF-CFG-03'],['Especialidad','Duración','Tarifa','Estado',''],
+  DB.especialidades.map(e=>`<tr><td>${e.nombre}</td><td>${e.dur} min</td><td>${money(e.tarifa)}</td><td>${e.activa?'Activa':'Inactiva'}</td><td class="space-x-1"><button class="btn btn-s !py-1" onclick="tarifa(${e.id})">Cambiar tarifa</button><button class="btn btn-s !py-1" onclick="inactEsp(${e.id})">Inactivar</button></td></tr>`).join(''),
+  `<div class="grid md:grid-cols-4 gap-2 items-end"><div><label class="lbl">Nombre</label><input id="en2" class="inp"></div><div><label class="lbl">Duración (min)</label><input id="ed" type="number" class="inp" value="30"></div><div><label class="lbl">Tarifa (USD)</label><input id="et" class="inp" value="30.00"></div><button class="btn btn-p" onclick="nuevaEsp()">Registrar</button></div>`);
+function validaTarifa(v){ return /^\d+(\.\d{1,2})?$/.test(v) && +v>0; }
+function nuevaEsp(){ const n=$('#en2').value.trim(); if(n.length<3||n.length>50||DB.especialidades.some(e=>e.nombre.toLowerCase()===n.toLowerCase())) return toast('Nombre duplicado o fuera de 3 a 50 caracteres (CA-01)','e'); if(!validaTarifa($('#et').value)) return toast('Tarifa mayor a 0 y con máximo 2 decimales (CA-02)','e'); DB.especialidades.push({id:DB.especialidades.length+1,nombre:n,dur:+$('#ed').value,tarifa:+$('#et').value,activa:true}); toast('Especialidad registrada'); VISTAS.especialidades(); }
+function tarifa(id){ const v=prompt('Nueva tarifa (USD)'); if(v===null) return; if(!validaTarifa(v)) return toast('Tarifa inválida (CA-02)','e'); const e=DB.especialidades.find(x=>x.id===id); audit(`Tarifa ${e.nombre}: ${e.tarifa} → ${v}`); e.tarifa=+v; toast('Tarifa actualizada; las citas existentes conservan su monto (CA-03)'); VISTAS.especialidades(); }
+function inactEsp(id){ if(DB.citas.some(c=>c.esp===id&&c.fecha>new Date()&&['PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado))) return toast('La especialidad tiene citas futuras (CA-04)','e'); DB.especialidades.find(e=>e.id===id).activa=false; toast('Especialidad inactivada'); VISTAS.especialidades(); }
+VISTAS.medicos = () => tablaCrud('Médicos','Cédula válida (módulo 10) y al menos una especialidad y una sucursal. Al guardar se crea su cuenta con rol Médico.',['RF-CFG-04'],['Médico','Cédula','Especialidades','Sucursales'],
+  DB.medicos.map(m=>`<tr><td>${m.nombre}</td><td>${m.cedula}</td><td>${m.esp.map(nom.esp).join(', ')}</td><td>${m.suc.map(nom.suc).join(', ')}</td></tr>`).join(''),
+  `<div class="grid md:grid-cols-5 gap-2 items-end"><div><label class="lbl">Nombre</label><input id="mn" class="inp"></div><div><label class="lbl">Cédula</label><input id="mc" class="inp"></div><div><label class="lbl">Especialidad</label><select id="me" class="inp">${opts(DB.especialidades.map(e=>[e.id,e.nombre]),'','Seleccione…')}</select></div><div><label class="lbl">Sucursal</label><select id="ms" class="inp">${opts(DB.sucursales.map(s=>[s.id,s.nombre]),'','Seleccione…')}</select></div><button class="btn btn-p" onclick="nuevoMed()">Registrar</button></div>`);
+function nuevoMed(){ const c=$('#mc').value.trim(); if(!$('#mn').value||!$('#me').value||!$('#ms').value) return toast('Faltan datos o no asignó especialidad y sucursal (CA-01)','e'); if(!modulo10(c)||DB.medicos.some(m=>m.cedula===c)) return toast('Cédula inválida o ya registrada (CA-02)','e'); DB.medicos.push({id:DB.medicos.length+1,nombre:$('#mn').value,cedula:c,esp:[+$('#me').value],suc:[+$('#ms').value]}); toast('Médico registrado y cuenta con rol Médico creada (CA-03)'); VISTAS.medicos(); }
+VISTAS.horario = () => { const dias=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  V(`${header('Horario global y excepciones','Ningún bloque de disponibilidad ni cita puede quedar fuera de este horario.',['RF-CFG-05'])}
+  <div class="grid md:grid-cols-2 gap-4"><div class="card p-4"><table class="t">${[1,2,3,4,5,6,0].map(i=>`<tr><td>${dias[i]}</td><td>${DB.horario[i]?`<input class="inp !w-24 inline" id="hi${i}" value="${DB.horario[i][0]}"> – <input class="inp !w-24 inline" id="hf${i}" value="${DB.horario[i][1]}">`:'Cerrado'}</td></tr>`).join('')}</table><button class="btn btn-p mt-3" onclick="guardarHorario()">Guardar horario</button></div>
+  <div class="card p-4"><h3 class="font-semibold mb-2">Excepciones</h3>${DB.excepciones.map(e=>`<div class="text-sm py-1">${e.fecha} · ${e.motivo}</div>`).join('')}<div class="flex gap-2 mt-3"><input id="xf" type="date" class="inp" value="${d(2,0).toISOString().slice(0,10)}"><input id="xm" class="inp" placeholder="Motivo"><button class="btn btn-s" onclick="nuevaExc()">Agregar</button></div></div></div>`); };
+function guardarHorario(){ for(const i of [1,2,3,4,5,6]){ if($('#hi'+i).value>=$('#hf'+i).value) return toast('La hora de inicio debe ser menor que la de fin (CA-01)','e'); } [1,2,3,4,5,6].forEach(i=>DB.horario[i]=[$('#hi'+i).value,$('#hf'+i).value]); audit('Cambio de horario global'); toast('Horario aplicado a la búsqueda y a los bloques (CA-03)'); }
+function nuevaExc(){ const f=$('#xf').value; const af=DB.citas.filter(c=>c.fecha.toISOString().slice(0,10)===f&&['PENDIENTE_PAGO','CONFIRMADA'].includes(c.estado)); if(af.length) return modal(`<h3 class="font-bold mb-2">Citas afectadas (CA-02)</h3><p class="text-sm mb-2">No se guardó la excepción. Reasigne o cancele primero estas citas:</p>${af.map(c=>`<div class="text-sm">${c.codigo} · ${nom.pac(c.pac)} · ${fmtH(c.fecha)}</div>`).join('')}<button class="btn btn-p mt-3" onclick="cerrar()">Entendido</button>`); DB.excepciones.push({fecha:f,motivo:$('#xm').value||'Cierre'}); toast('Excepción registrada'); VISTAS.horario(); }
+VISTAS.reembolsos = () => tablaCrud('Solicitudes de reembolso','Se reembolsa el 100 % del pago original, una sola vez. No aplica a citas ATENDIDA ni AUSENTE.',['RF-PAG-04','Adapter'],['Cita','Monto','Solicitada','Estado',''],
+  DB.reembolsos.map(r=>`<tr><td>${r.codigo}</td><td>${money(r.monto)}</td><td>${r.fecha}</td><td>${r.estado}</td><td><button class="btn btn-p !py-1" onclick="reembolsar(${r.id})">Procesar</button></td></tr>`).join(''));
+function reembolsar(id){ const r=DB.reembolsos.find(x=>x.id===id); const c=C(r.codigo); if(r.estado==='REEMBOLSADO') return toast('El pago ya fue reembolsado (CA-02)','e'); if(['ATENDIDA','AUSENTE'].includes(c.estado)) return toast('No se reembolsan citas ATENDIDA o AUSENTE (CA-03)','e'); r.estado='REEMBOLSADO'; audit(`Reembolso ${r.codigo} por ${money(r.monto)} (PasarelaPagoAdapter)`); toast('Reembolso del 100 % registrado: REEMBOLSADO (CA-01)'); VISTAS.reembolsos(); }
+VISTAS.auditoria = () => { V(`${header('Bitácora de auditoría','Solo lectura: ningún usuario puede modificar ni eliminar registros.',['RF-SIS-06','RNF-13'])}
+  <div class="card p-4 grid md:grid-cols-4 gap-2 items-end mb-4"><div><label class="lbl">Texto</label><input id="aq" class="inp" placeholder="usuario o acción"></div><div><label class="lbl">Desde</label><input id="ad" type="date" class="inp"></div><div><label class="lbl">Hasta</label><input id="ah" type="date" class="inp"></div><button class="btn btn-p" onclick="filtrarAud()">Filtrar</button></div><div id="ar"></div>`); filtrarAud(); };
+function filtrarAud(){ const q=($('#aq').value||'').toLowerCase(), a=$('#ad').value, h=$('#ah').value; if(a&&h&&a>h) return toast('Rango inválido: la fecha inicio es posterior a la fecha fin (CA-02)','e');
+  const l=DB.auditoria.filter(x=>(!q||(x.usuario+x.accion).toLowerCase().includes(q))&&(!a||x.fecha.toISOString().slice(0,10)>=a)&&(!h||x.fecha.toISOString().slice(0,10)<=h));
+  $('#ar').innerHTML=`<div class="card overflow-x-auto"><table class="t"><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Resultado</th></tr>${l.map(x=>`<tr><td>${fmtFH(x.fecha)}</td><td>${x.usuario}</td><td>${x.accion}</td><td>${x.resultado}</td></tr>`).join('')||'<tr><td colspan=4 class="text-center text-gray-400 py-6">Sin registros con esos filtros</td></tr>'}</table></div>`; }
+
+/* ============ REPORTES (Administrador y Director General) ============ */
+VISTAS.reportes = () => {
+  V(`${header('Reportes de gestión','Filtre por rango de fechas (máximo 12 meses), sucursal, médico y especialidad. Exporte a PDF o Excel.',['RF-REP-01','RF-REP-02','RF-REP-03','RF-REP-04','RF-REP-05','RF-REP-06'])}
+  <div class="card p-4 grid md:grid-cols-6 gap-2 items-end">
+    <div><label class="lbl">Reporte</label><select id="rt" class="inp"><option>Citas confirmadas</option><option>Ausentismo</option><option>Cancelaciones</option><option>Ingresos</option></select></div>
+    <div><label class="lbl">Desde</label><input id="rd" type="date" class="inp" value="${d(-30,0).toISOString().slice(0,10)}"></div>
+    <div><label class="lbl">Hasta</label><input id="rh" type="date" class="inp" value="${d(30,0).toISOString().slice(0,10)}"></div>
+    <div><label class="lbl">Sucursal</label><select id="rs" class="inp">${opts(DB.sucursales.map(s=>[s.id,s.nombre]),'','Todas')}</select></div>
+    <div><label class="lbl">Médico</label><select id="rm" class="inp">${opts(DB.medicos.map(m=>[m.id,m.nombre]),'','Todos')}</select></div>
+    <button class="btn btn-p" onclick="generar()">Generar</button></div>
+  <div id="rr2" class="mt-4"></div>`); generar();
+};
+function generar(){
+  const a=$('#rd').value, h=$('#rh').value; if(a>h || (new Date(h)-new Date(a))>366*864e5) return toast('Rango inválido: inicio posterior al fin o mayor a 12 meses (RF-REP-01 CA-02)','e');
+  const s=+$('#rs').value, m=+$('#rm').value, t=$('#rt').value;
+  const base=DB.citas.filter(c=>{ const f=c.fecha.toISOString().slice(0,10); return f>=a&&f<=h&&(!s||c.suc===s)&&(!m||c.med===m); });
+  const porMed = fn => DB.medicos.map(md=>({k:md.nombre, v:fn(base.filter(c=>c.med===md.id))})).filter(x=>x.v.n!==0);
+  let html='';
+  if(t==='Citas confirmadas'){ const l=base.filter(c=>['CONFIRMADA','ATENDIDA','AUSENTE'].includes(c.estado)||c.pago).sort((x,y)=>y.fecha-x.fecha);
+    html=`<p class="text-sm mb-2"><b>${l.length}</b> citas que alcanzaron CONFIRMADA (RF-REP-02)</p><table class="t"><tr><th>Fecha</th><th>Cita</th><th>Sucursal</th><th>Médico</th><th>Especialidad</th><th>Monto</th></tr>${l.map(c=>`<tr><td>${fmtFH(c.fecha)}</td><td>${c.codigo}</td><td>${nom.suc(c.suc)}</td><td>${nom.med(c.med)}</td><td>${nom.esp(c.esp)}</td><td>${money(c.tarifa)}</td></tr>`).join('')}</table>`; }
+  if(t==='Ausentismo'){ const r=porMed(l=>{ const at=l.filter(c=>c.estado==='ATENDIDA').length, au=l.filter(c=>c.estado==='AUSENTE').length; return {n:at+au, p: at+au? au*100/(at+au):0}; });
+    html=`<p class="text-sm mb-3">% de ausentismo = AUSENTE / (ATENDIDA + AUSENTE). Variación frente al periodo anterior de igual duración: <b>-3,10 pp</b> (RF-REP-03)</p>${r.map(x=>`<div class="flex items-center gap-3 text-sm mb-2"><span class="w-40">${x.k}</span><div class="flex-1 bg-gray-100 rounded"><div class="bar" style="width:${Math.max(x.v.p,2)}%"></div></div><b class="w-16 text-right">${x.v.p.toFixed(2).replace('.',',')}%</b></div>`).join('')||'<p class="text-sm text-gray-500">Sin citas atendidas o ausentes en el periodo.</p>'}`; }
+  if(t==='Cancelaciones'){ const l=base.filter(c=>['CANCELADA','CANCELADA_CENTRO'].includes(c.estado)); const g={}; l.forEach(c=>{ const k=`${c.estado==='CANCELADA'?'Paciente':'Centro'} · ${c.motivo||'Sin motivo'}`; g[k]=(g[k]||0)+1; });
+    const rec=DB.pacientes.filter(p=>l.filter(c=>c.pac===p.id).length>=3);
+    html=`<p class="text-sm mb-2"><b>${l.length}</b> cancelaciones agrupadas por origen y motivo (RF-REP-04)</p><table class="t"><tr><th>Origen · motivo</th><th>Cantidad</th></tr>${Object.entries(g).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table><p class="text-sm mt-3">Pacientes recurrentes (3 o más): ${rec.map(p=>p.nombres+' '+p.apellidos).join(', ')||'ninguno'}</p>`; }
+  if(t==='Ingresos'){ if(S.rol==='Recepcionista') return toast('Sin permiso para este reporte (RF-REP-05 CA-02)','e');
+    const pg=DB.pagos.filter(p=>base.some(c=>c.codigo===p.codigo)).reduce((x,p)=>x+p.monto,0); const rb=DB.reembolsos.filter(r=>r.estado==='REEMBOLSADO'&&base.some(c=>c.codigo===r.codigo)).reduce((x,r)=>x+r.monto,0);
+    html=`<div class="grid grid-cols-3 gap-3 text-center">${[['Pagos aprobados',pg],['Reembolsos',rb],['Ingreso neto',pg-rb]].map(([k,v])=>`<div class="card p-4"><p class="text-xs text-gray-500">${k}</p><p class="text-xl font-bold">${money(v)}</p></div>`).join('')}</div><p class="text-xs text-gray-500 mt-2">Ingreso neto = pagos aprobados − reembolsos (RF-REP-05 CA-01)</p>`; }
+  $('#rr2').innerHTML=`<div class="card p-4"><div class="flex justify-between items-center mb-3"><h3 class="font-semibold">${t}</h3><div class="flex gap-2"><button class="btn btn-s" onclick="exportar('PDF')"><i data-lucide="file-text" class="w-4 h-4"></i>PDF</button><button class="btn btn-s" onclick="exportar('xlsx')"><i data-lucide="sheet" class="w-4 h-4"></i>Excel</button></div></div><div class="overflow-x-auto">${html}</div></div>`; icons();
+}
+function exportar(f){ const n=`Reporte_${$('#rt').value.replace(/ /g,'_')}_${new Date().toISOString().slice(0,10)}.${f==='PDF'?'pdf':'xlsx'}`; audit('Exportación '+n); toast(`Descargado ${n} con usuario, fecha y filtros (RF-REP-06)`); }
+
+pantallaRoles();
+</script>
+</body>
+</html>

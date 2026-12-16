@@ -1,0 +1,35 @@
+@startuml
+title CU-PAG-01 Pagar Cita en Línea (RF-PAG-01) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Paciente|
+start
+:Seleccionar "Pagar en línea" con la pre-reserva vigente;
+|Sistema|
+if (¿La cita ya tiene un pago aprobado?) then (sí)
+  :Rechazar el segundo pago (CA-04);
+  stop
+else (no)
+endif
+|Paciente|
+:Ingresar los datos de la tarjeta en la pasarela PCI DSS;
+|Sistema|
+:Enviar la transacción por PasarelaPagoAdapter\n(no se guarda el número completo de tarjeta, CA-05);
+if (¿Pago aprobado?) then (sí)
+  :Cita -> CONFIRMADA (CA-01);
+  :Generar recibo «include» CU-PAG-03;
+else (no)
+  if (¿La pre-reserva sigue vigente?) then (sí)
+    :Mostrar el motivo y permitir reintentar\ncon otra tarjeta (CA-02);
+  else (no)
+    :Mostrar "La pre-reserva expiró,\nseleccione un nuevo horario" (CA-03);
+  endif
+endif
+:Registrar en la auditoría (RNF-13);
+stop
+@enduml

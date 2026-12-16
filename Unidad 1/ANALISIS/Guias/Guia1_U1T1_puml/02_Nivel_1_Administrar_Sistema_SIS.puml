@@ -1,0 +1,39 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam usecase {
+BackgroundColor #DCEBF7
+BorderColor #1F4E79
+}
+title Figura 2. Nivel 1 - Administrar Sistema (SIS)
+actor "Usuario del Sistema" as Usu
+actor "Paciente" as Pac
+actor "Recepcionista" as Rec
+actor "Médico" as Med
+actor "Director General" as Dir
+actor "Administrador" as Adm
+Pac --|> Usu
+Rec --|> Usu
+Med --|> Usu
+Dir --|> Usu
+Adm --|> Usu
+rectangle "Administrar Sistema (SIS)" {
+usecase "Iniciar Sesión\n(RF-SIS-01)" as RF_SIS_01
+usecase "Cerrar Sesión\n(RF-SIS-02)" as RF_SIS_02
+
+usecase "Restablecer Contraseña\n(RF-SIS-03)" as RF_SIS_03
+usecase "Gestionar Usuarios\n(RF-SIS-04)" as RF_SIS_04
+usecase "Validar Rol\n(RF-SIS-05)" as RF_SIS_05
+usecase "Consultar Auditoría\n(RF-SIS-06)" as RF_SIS_06
+}
+Usu --> RF_SIS_01
+Usu --> RF_SIS_02
+Usu --> RF_SIS_03
+Adm --> RF_SIS_04
+Adm --> RF_SIS_06
+RF_SIS_01 ..> RF_SIS_05 : <<include>>
+RF_SIS_03 ..> RF_SIS_01 : <<extend>>
+@enduml

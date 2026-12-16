@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+title Puente de análisis - Configurar Clínica (CFG)
+
+actor "Administrador" as Adm
+boundary "Pantalla Configuración de Clínica" as UI
+control "Control Configuración" as C
+entity "Sucursal" as E1
+entity "Consultorio" as E2
+entity "Especialidad" as E3
+entity "Médico" as E4
+entity "Horario Global" as E5
+
+Adm --> UI : RF-CFG-01 a RF-CFG-05
+UI --> C : datos del catálogo
+C --> E1 : RF-CFG-01
+C --> E2 : RF-CFG-02
+C --> E3 : RF-CFG-03
+C --> E4 : RF-CFG-04
+C --> E5 : RF-CFG-05
+
+C --> UI : confirma resultado
+@enduml

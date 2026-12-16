@@ -1,0 +1,94 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam class {
+  BackgroundColor #DCEBF7
+  BorderColor #1F4E79
+}
+title Figura 2. Diagrama de clases de análisis - Gestionar Sucursales
+
+class "FormularioGestionSucursales" <<boundary>> {
+  - txtNombre: String
+  - txtDireccion: String
+  - txtTelefono: String
+  - chkWalkIn: boolean
+  + clickRegistrar()
+  + clickModificar()
+  + clickInactivar()
+  + clickMostrarTodas()
+  + solicitarConfirmacion(mensaje: String): boolean
+  + mostrarMensaje(mensaje: String)
+
+    + mostrarTabla(sucursales: List<Sucursal>)
+}
+
+class "ControlSucursal" <<control>> {
+  + registrarSucursal(nombre: String, direccion: String, telefono: String, atiendeWalkIn: boolean): Resultado
+  + modificarSucursal(idSucursal: int, nombre: String, direccion: String, telefono: String, atiendeWalkIn: boolean): Resultado
+  + inactivarSucursal(idSucursal: int): Resultado
+  + listarSucursales(): List<Sucursal>
+  + validarDatos(nombre: String, direccion: String, telefono: String, atiendeWalkIn: boolean): boolean
+}
+
+class "Sucursal" <<entity>> {
+  - idSucursal: int
+  - nombre: String
+  - direccion: String
+  - telefono: String
+  - atiendeWalkIn: boolean
+  - estado: String
+  + Sucursal(nombre: String, direccion: String, telefono: String, atiendeWalkIn: boolean)
+  + modificarDatos(nombre: String, direccion: String, telefono: String, atiendeWalkIn: boolean)
+  + inactivar()
+  + getIdSucursal(): int
+  + getNombre(): String
+  + getEstado(): String
+}
+
+class "Cita" <<entity>> {
+  - idCita: int
+  - idSucursal: int
+  - fechaHoraInicio: DateTime
+  - estado: String
+}
+
+class "RegistroAuditoria" <<entity>> {
+  - fechaHora: DateTime
+  - usuario: String
+  - accion: String
+  - entidadAfectada: String
+  - valorAnterior: String
+  - valorNuevo: String
+  - resultado: String
+  + RegistroAuditoria(usuario: String, accion: String, entidadAfectada: String, resultado: String)
+}
+
+class "RepositorioSucursal" <<repository>> {
+  + existeNombre(nombre: String, idExcluir: int): boolean
+  + guardar(sucursal: Sucursal): void
+  + buscarPorId(idSucursal: int): Sucursal
+  + actualizar(sucursal: Sucursal): void
+  + listarTodas(): List<Sucursal>
+}
+
+class "RepositorioCita" <<repository>> {
+  + contarCitasFuturas(idSucursal: int): int
+}
+
+class "RepositorioAuditoria" <<repository>> {
+  + registrar(registro: RegistroAuditoria): void
+}
+
+FormularioGestionSucursales --> ControlSucursal : solicita operación
+ControlSucursal --> Sucursal : crea / modifica / inactiva
+ControlSucursal --> RegistroAuditoria : crea
+ControlSucursal --> RepositorioSucursal : gestiona persistencia
+ControlSucursal --> RepositorioCita : consulta citas futuras
+ControlSucursal --> RepositorioAuditoria : registra acción
+RepositorioSucursal o-- "0..*" Sucursal : almacena
+RepositorioCita o-- "0..*" Cita : consulta
+RepositorioAuditoria o-- "0..*" RegistroAuditoria : almacena
+Cita "0..*" --> "1" Sucursal : se agenda en
+@enduml

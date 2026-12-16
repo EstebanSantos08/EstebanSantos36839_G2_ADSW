@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FCE4FA
+  BorderColor #8E1F86
+}
+title Casos de uso extendidos - Gestionar Pagos (PAG)
+actor "Paciente" as Pac
+actor "Recepcionista" as Rec
+actor "Administrador" as Adm
+actor "Pasarela de pagos\nPCI DSS" as Pas
+actor "Servicio de correo" as Mail
+rectangle "AgendaMed Renacer - Gestionar Pagos" {
+  usecase "CU-PAG-01\nPagar Cita en Línea" as G1
+  usecase "CU-PAG-02\nProcesar Pago en Caja" as G2
+  usecase "CU-PAG-03\nGenerar Recibo" as G3
+  usecase "CU-PAG-04\nRegistrar Reembolso" as G4
+  usecase "CU-CIT-05\nCancelar Cita" as C5
+  usecase "CU-CIT-07\nCancelar Cita por el Centro" as C7
+}
+Pac --> G1
+Rec --> G2
+Adm --> G4
+G1 ..> G3 : <<include>>
+G2 ..> G3 : <<include>>
+C5 ..> G4 : genera solicitud\n(cita pagada)
+C7 ..> G4 : genera solicitud\n(cita pagada)
+G1 -- Pas
+G4 -- Pas
+G3 -- Mail
+@enduml

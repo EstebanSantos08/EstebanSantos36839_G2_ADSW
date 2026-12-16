@@ -1,0 +1,36 @@
+@startuml
+title CU-PAG-02 Procesar Pago en Caja (RF-PAG-02) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Recepcionista|
+start
+:Buscar al paciente por cédula;
+|Sistema|
+:Mostrar solo sus citas en PENDIENTE_PAGO (CA-01);
+|Recepcionista|
+:Seleccionar la cita y la forma de pago;
+if (¿Forma de pago?) then (efectivo)
+  |Sistema|
+  if (¿Monto recibido menor al de la cita?) then (sí)
+    :Rechazar el pago (CA-02);
+    stop
+  else (no)
+  endif
+else (tarjeta / transferencia)
+  |Sistema|
+  if (¿Falta voucher o comprobante?) then (sí)
+    :Rechazar indicando el campo faltante (CA-03);
+    stop
+  else (no)
+  endif
+endif
+:Cita -> CONFIRMADA, deja de aparecer como pendiente (CA-04);
+:Generar recibo «include» CU-PAG-03;
+:Registrar en la auditoría (RNF-13);
+stop
+@enduml

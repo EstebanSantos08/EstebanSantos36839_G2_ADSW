@@ -1,0 +1,31 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam maxMessageSize 130
+skinparam ParticipantPadding 2
+skinparam BoxPadding 4
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #DCEBF7
+  ParticipantBorderColor #1F4E79
+  ActorBackgroundColor #DCEBF7
+  ActorBorderColor #1F4E79
+  LifeLineBorderColor #1F4E79
+}
+title Figura 6. Secuencia de análisis - Consultar sucursales
+autonumber
+
+actor "Administrador" as Adm
+boundary "Formulario\nGestionSucursales" as UI
+control "ControlSucursal" as Ctrl
+database "Repositorio\nSucursal" as RepoS
+
+Adm -> UI : clickMostrarTodas()
+UI -> Ctrl : listarSucursales()
+Ctrl -> RepoS : listarTodas()
+RepoS --> Ctrl : listaSucursales
+Ctrl --> UI : listaSucursales
+UI -> UI : mostrarTabla(listaSucursales)
+
+UI --> Adm : Muestra datos en tabla\n(ID, Nombre, Dirección, Teléfono, Walk-in, Estado)
+@enduml

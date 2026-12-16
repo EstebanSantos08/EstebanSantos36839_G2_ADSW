@@ -1,0 +1,218 @@
+@startuml
+title Diagrama entidad-relación - AgendaMed Renacer (PostgreSQL)
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam linetype ortho
+hide circle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #8E1F86
+  HeaderBackgroundColor #FCE4FA
+}
+entity usuario {
+  * id_usuario : BIGSERIAL <<PK>>
+  --
+  * correo : VARCHAR(120) <<UNIQUE>>
+  * hash_contrasena : VARCHAR(100)
+  * rol : VARCHAR(20)
+  * activo : BOOLEAN
+  intentos_fallidos : SMALLINT
+  bloqueado_hasta : TIMESTAMP
+  bloqueos_24h : SMALLINT
+  contrasena_temporal : BOOLEAN
+}
+entity auditoria {
+  * id_auditoria : BIGSERIAL <<PK>>
+  --
+  id_usuario : BIGINT <<FK>>
+  * fecha_hora : TIMESTAMP
+  * accion : VARCHAR(60)
+  * resultado : VARCHAR(20)
+  entidad : VARCHAR(40)
+  valor_anterior : JSONB
+  valor_nuevo : JSONB
+  ip : VARCHAR(45)
+  dispositivo : VARCHAR(120)
+}
+entity sucursal {
+  * id_sucursal : BIGSERIAL <<PK>>
+  --
+  * nombre : VARCHAR(50) <<UNIQUE>>
+  * direccion : VARCHAR(150)
+  * telefono : VARCHAR(10)
+  * atiende_walk_in : BOOLEAN
+  * activa : BOOLEAN
+}
+entity consultorio {
+  * id_consultorio : BIGSERIAL <<PK>>
+  --
+  * id_sucursal : BIGINT <<FK>>
+  * codigo : VARCHAR(6)
+  * activo : BOOLEAN
+  UNIQUE (id_sucursal, codigo)
+}
+entity especialidad {
+  * id_especialidad : BIGSERIAL <<PK>>
+  --
+  * nombre : VARCHAR(50) <<UNIQUE>>
+  * duracion_minutos : SMALLINT
+  * tarifa_base : NUMERIC(8,2)
+  * activa : BOOLEAN
+}
+entity medico {
+  * id_medico : BIGSERIAL <<PK>>
+  --
+  * id_usuario : BIGINT <<FK, UNIQUE>>
+  * cedula : CHAR(10) <<UNIQUE>>
+  * nombres : VARCHAR(60)
+  * apellidos : VARCHAR(60)
+}
+entity medico_especialidad {
+  * id_medico : BIGINT <<PK, FK>>
+  * id_especialidad : BIGINT <<PK, FK>>
+}
+entity medico_sucursal {
+  * id_medico : BIGINT <<PK, FK>>
+  * id_sucursal : BIGINT <<PK, FK>>
+}
+entity horario_global {
+  * dia_semana : SMALLINT <<PK>>
+  --
+  * abierto : BOOLEAN
+  hora_inicio : TIME
+  hora_fin : TIME
+}
+entity excepcion_horario {
+  * fecha : DATE <<PK>>
+  --
+  * motivo : VARCHAR(100)
+}
+entity paciente {
+  * id_paciente : BIGSERIAL <<PK>>
+  --
+  id_usuario : BIGINT <<FK, UNIQUE>>
+  * cedula : CHAR(10) <<UNIQUE>>
+  * nombres : VARCHAR(60)
+  * apellidos : VARCHAR(60)
+  * fecha_nacimiento : DATE
+  * correo : VARCHAR(120) <<UNIQUE>>
+  * celular : CHAR(10)
+  * activo : BOOLEAN
+}
+entity consentimiento {
+  * id_consentimiento : BIGSERIAL <<PK>>
+  --
+  * id_paciente : BIGINT <<FK>>
+  * version_texto : VARCHAR(10)
+  * aceptado : BOOLEAN
+  * fecha_hora : TIMESTAMP
+  * canal : VARCHAR(20)
+}
+entity bloque_disponibilidad {
+  * id_bloque : BIGSERIAL <<PK>>
+  --
+  * id_medico : BIGINT <<FK>>
+  * id_consultorio : BIGINT <<FK>>
+  * fecha : DATE
+  * hora_inicio : TIME
+  * hora_fin : TIME
+}
+entity slot {
+  * id_slot : BIGSERIAL <<PK>>
+  --
+  * id_bloque : BIGINT <<FK>>
+  * inicio : TIMESTAMP
+  * fin : TIMESTAMP
+  UNIQUE (id_bloque, inicio)
+}
+entity cita {
+  * id_cita : BIGSERIAL <<PK>>
+  --
+  * codigo : VARCHAR(16) <<UNIQUE>>
+  * id_paciente : BIGINT <<FK>>
+  * id_slot : BIGINT <<FK>>
+  * id_medico : BIGINT <<FK>>
+  * id_especialidad : BIGINT <<FK>>
+  * id_sucursal : BIGINT <<FK>>
+  * tipo : VARCHAR(10)
+  * estado : VARCHAR(20)
+  * tarifa : NUMERIC(8,2)
+  expira_en : TIMESTAMP
+  asistencia_confirmada : BOOLEAN
+  fecha_confirmacion : TIMESTAMP
+  reprogramaciones : SMALLINT
+  agendada_por : VARCHAR(80)
+  motivo_cancelacion : VARCHAR(100)
+}
+entity historial_estado_cita {
+  * id_historial : BIGSERIAL <<PK>>
+  --
+  * id_cita : BIGINT <<FK>>
+  estado_anterior : VARCHAR(20)
+  * estado_nuevo : VARCHAR(20)
+  * fecha_hora : TIMESTAMP
+  * origen : VARCHAR(80)
+}
+entity pago {
+  * id_pago : BIGSERIAL <<PK>>
+  --
+  * id_cita : BIGINT <<FK, UNIQUE>>
+  * monto : NUMERIC(8,2)
+  * forma : VARCHAR(15)
+  referencia : VARCHAR(40)
+  ultimos4 : CHAR(4)
+  * fecha_hora : TIMESTAMP
+  * estado : VARCHAR(15)
+}
+entity recibo {
+  * id_recibo : BIGSERIAL <<PK>>
+  --
+  * id_pago : BIGINT <<FK, UNIQUE>>
+  * numero : CHAR(15) <<UNIQUE>>
+  * codigo_qr : TEXT
+  * fecha_emision : TIMESTAMP
+}
+entity reembolso {
+  * id_reembolso : BIGSERIAL <<PK>>
+  --
+  * id_pago : BIGINT <<FK, UNIQUE>>
+  * monto : NUMERIC(8,2)
+  * estado : VARCHAR(15)
+  * fecha_solicitud : TIMESTAMP
+  fecha_proceso : TIMESTAMP
+  id_administrador : BIGINT <<FK>>
+}
+entity notificacion {
+  * id_notificacion : BIGSERIAL <<PK>>
+  --
+  id_cita : BIGINT <<FK>>
+  * destinatario : VARCHAR(120)
+  * canal : VARCHAR(10)
+  * tipo : VARCHAR(30)
+  * fecha_envio : TIMESTAMP
+  * leida : BOOLEAN
+}
+
+usuario ||--o{ auditoria
+usuario ||--o| medico
+usuario |o--o| paciente
+sucursal ||--o{ consultorio
+medico ||--o{ medico_especialidad
+especialidad ||--o{ medico_especialidad
+medico ||--o{ medico_sucursal
+sucursal ||--o{ medico_sucursal
+paciente ||--|{ consentimiento
+medico ||--o{ bloque_disponibilidad
+consultorio ||--o{ bloque_disponibilidad
+bloque_disponibilidad ||--|{ slot
+paciente ||--o{ cita
+slot ||--o{ cita
+medico ||--o{ cita
+especialidad ||--o{ cita
+sucursal ||--o{ cita
+cita ||--|{ historial_estado_cita
+cita ||--o| pago
+pago ||--|| recibo
+pago ||--o| reembolso
+cita ||--o{ notificacion
+@enduml

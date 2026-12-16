@@ -1,0 +1,29 @@
+@startuml
+title CU-PAG-04 Registrar Reembolso (RF-PAG-04) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Administrador|
+start
+:Listar solicitudes de reembolso PENDIENTE;
+:Seleccionar la solicitud;
+|Sistema|
+if (¿El pago ya fue reembolsado?) then (sí)
+  :Rechazar la acción (CA-02);
+  stop
+else (no)
+endif
+if (¿La cita está ATENDIDA o AUSENTE?) then (sí)
+  :Rechazar la acción (CA-03);
+  stop
+else (no)
+endif
+:Procesar la devolución por PasarelaPagoAdapter\n(100 % del pago original);
+:Marcar la solicitud como REEMBOLSADO (CA-01);
+:Registrar en la auditoría (RNF-13);
+stop
+@enduml

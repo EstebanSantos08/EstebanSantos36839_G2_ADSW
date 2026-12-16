@@ -1,0 +1,49 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+title Puente de análisis - Gestionar Agendamiento (PAC · CIT · PAG · DIS)
+
+actor "Paciente" as Pac
+actor "Recepcionista" as Rec
+actor "Médico" as Med
+actor "Administrador" as Adm
+actor "Pasarela de pagos" as Pas <<sistema externo>>
+
+boundary "Portal del Paciente" as UI1
+boundary "Pantalla de Recepción" as UI2
+boundary "Pantalla de Agenda Médica" as UI3
+boundary "Pantalla de Reembolsos" as UI4
+control "Control Pacientes" as C1
+control "Control Citas" as C2
+control "Control Pagos" as C3
+control "Control Disponibilidad" as C4
+entity "Paciente" as E1
+entity "Cita" as E2
+entity "Pago / Recibo" as E3
+entity "Bloque de Disponibilidad" as E4
+entity "Reembolso" as E5
+
+Pac --> UI1 : RF-PAC / CIT / PAG
+Rec --> UI2 : RF-PAC / CIT / PAG
+Med --> UI3 : RF-PAC / DIS
+Adm --> UI4 : RF-PAG-04
+UI1 --> C1
+UI1 --> C2
+UI1 --> C3
+UI2 --> C1
+UI2 --> C2
+UI2 --> C3
+UI3 --> C4
+UI3 --> C1
+UI4 --> C3
+C1 --> E1 : RF-PAC-01 a 05
+C2 --> E2 : RF-CIT-01 a 08
+C3 --> E3 : RF-PAG-01 a 03
+C3 --> E5 : RF-PAG-04
+C4 --> E4 : RF-DIS-01 a 05
+C2 --> E4 : consulta slots (RF-CIT-01)
+C3 --> Pas : cobro / reverso
+C3 --> UI1 : confirma resultado
+@enduml

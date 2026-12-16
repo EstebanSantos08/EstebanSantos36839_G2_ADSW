@@ -1,0 +1,32 @@
+@startuml
+title CU-CIT-06 Reprogramar Cita (RF-CIT-06) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Paciente / Recepcionista|
+start
+:Seleccionar la cita (más de 4 horas antes);
+|Sistema|
+if (¿El paciente ya reprogramó 2 veces?) then (sí)
+  :Rechazar la tercera reprogramación (CA-03);
+  stop
+else (no)
+endif
+|Paciente / Recepcionista|
+:Buscar un nuevo slot de la misma especialidad\n«include» CU-CIT-01;
+:Confirmar la reprogramación;
+|Sistema|
+:Clonar la cita (Prototype) y aplicar el nuevo slot en la copia;
+if (¿El nuevo slot sigue libre?) then (no)
+  :Descartar la copia, la cita original no cambia (CA-02);
+  stop
+else (sí)
+endif
+:Reemplazar la cita por la copia, conservar estado y pago,\nliberar el slot anterior (CA-01);
+:Notificar al médico (RF-DIS-05) y registrar en la auditoría;
+stop
+@enduml

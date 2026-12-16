@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam maxMessageSize 130
+skinparam ParticipantPadding 2
+skinparam BoxPadding 4
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #DCEBF7
+  ParticipantBorderColor #1F4E79
+
+  ActorBackgroundColor #DCEBF7
+  ActorBorderColor #1F4E79
+  LifeLineBorderColor #1F4E79
+}
+title Figura 5. Secuencia de análisis - Inactivar sucursal
+autonumber
+
+actor "Administrador" as Adm
+boundary "Formulario\nGestionSucursales" as UI
+control "ControlSucursal" as Ctrl
+entity "Sucursal" as Suc
+entity "Registro\nAuditoria" as Aud
+database "Repositorio\nSucursal" as RepoS
+database "Repositorio\nCita" as RepoC
+database "Repositorio\nAuditoria" as RepoA
+
+Adm -> UI : Selecciona la sucursal de la tabla
+Adm -> UI : clickInactivar()
+UI -> UI : solicitarConfirmacion(mensaje)
+UI --> Adm : Pide confirmar la inactivación
+Adm --> UI : Confirma
+UI -> Ctrl : inactivarSucursal(idSucursal)
+Ctrl -> RepoS : buscarPorId(idSucursal)
+RepoS --> Ctrl : Sucursal encontrada
+Ctrl -> RepoC : contarCitasFuturas(idSucursal)
+RepoC --> Ctrl : cantidad
+alt cantidad mayor a 0
+  Ctrl --> UI : Resultado con error (tiene citas futuras)
+  UI -> UI : mostrarMensaje(mensaje)
+  UI --> Adm : "La sucursal tiene citas futuras;\nreasígnelas antes de inactivarla"
+else sin citas futuras
+  Ctrl -> Suc : inactivar()
+  Ctrl -> RepoS : actualizar(sucursal)
+  RepoS --> Ctrl : actualización correcta
+  Ctrl -> Aud : new RegistroAuditoria(usuario, "INACTIVAR", "Sucursal", "EXITOSO")
+  Ctrl -> RepoA : registrar(registro)
+  RepoA --> Ctrl : registro correcto
+  Ctrl --> UI : Resultado exitoso
+  UI -> UI : mostrarMensaje(mensaje)
+  UI --> Adm : Muestra mensaje y tabla actualizada
+end
+@enduml

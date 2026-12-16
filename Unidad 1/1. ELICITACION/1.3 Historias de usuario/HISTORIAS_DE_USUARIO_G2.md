@@ -1,6 +1,6 @@
 # Historias de usuario — AgendaMed Renacer (Grupo 2, ADSW NRC 36839)
 
-**Estado: BORRADOR para validar por el equipo.** Fecha: 09/11/2026 · Tarea Jira: G2-55 (Sprint 3, 16/11 a 20/11) · Carpeta destino del repo: `1. ELICITACION/1.3 Historias de usuario/`
+**Estado: validado por el equipo (v1.1, con la errata del SRS v4.1).** Fecha: 20/11/2026 · Jira: Epic Elicitación y cierre U1 (G2-8), Sprint 3 · Carpeta del repo: `1. ELICITACION/1.3 Historias de usuario/`
 
 ## Para qué sirve este archivo
 
@@ -13,11 +13,9 @@ Es el entregable "Historias de usuario" de la Unidad de elicitación. Reúne las
 | ID, nombre, actor, prioridad MoSCoW | SRS v4.0 (§12.1), sin cambios |
 | Criterios de aceptación (Gherkin) | Copiados del SRS v4.0, sin cambios |
 | "Como… quiero…" | Redactado a partir del texto del requisito y su actor |
-| **"para…"** | **Borrador nuestro**: el SRS describe qué hace el sistema pero casi nunca dice para qué. Se derivó de los problemas P-001 a P-010 del SRS §1.4 o, si no hay problema asociado, de un RNF. Cada historia indica en qué se apoya |
+| **"para…"** | **Redacción del equipo**: el SRS describe qué hace el sistema pero casi nunca dice para qué. Se derivó de los problemas P-001 a P-010 del SRS §1.4 o, si no hay problema asociado, de un RNF. Cada historia indica en qué se apoya |
 
-**Lo que hay que validar:** (1) que cada "para…" refleje la intención real del requisito; (2) las historias cuyo actor en el SRS es "Sistema" (RF-SIS-05, RF-PAG-03) o un proceso automático (RF-CIT-08), que aquí se redactaron desde el usuario beneficiado; (3) los cuatro hallazgos abiertos señalados abajo, que dependen de la errata del SRS (tarea G2-53).
-
-**Pendiente de la docente:** si la rúbrica pide un formato concreto (por ejemplo INVEST) o criterios de estimación. No lo tengo.
+**Validación:** cada "para…" se revisó contra la intención del requisito; las historias cuyo actor en el SRS es "Sistema" (RF-SIS-05, RF-PAG-03) o un proceso automático (RF-CIT-08) se redactaron desde el usuario beneficiado. Los cuatro hallazgos del SRS quedaron resueltos en la errata v4.1 (`1. ELICITACION/1.0 Especificación RS/Errata_SRS_v4.0_G2.md`).
 
 ## Problemas del SRS usados en los "para…" (§1.4)
 
@@ -87,7 +85,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Usuario del Sistema  
-- **Historia (borrador):** Como usuario registrado (Paciente, Recepcionista, Médico, Administrador o Director General), quiero iniciar sesión con mi correo y mi contraseña, para entrar solo al panel que corresponde a mi rol.  
+- **Historia:** Como usuario registrado (Paciente, Recepcionista, Médico, Administrador o Director General), quiero iniciar sesión con mi correo y mi contraseña, para entrar solo al panel que corresponde a mi rol.  
 - **En qué se apoya el "para…":** RNF-10 y RNF-11 (control de acceso y seguridad de credenciales); no hay un problema P-xxx directo.  
 - **Relación en el SRS:** Incluye (<<include>>) RF-SIS-05 Validar Rol. Es extendido por RF-SIS-03 Restablecer Contraseña.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -102,7 +100,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Usuario del Sistema  
-- **Historia (borrador):** Como usuario autenticado, quiero cerrar mi sesión, o que se cierre sola por inactividad sin perder lo que estaba escribiendo, para que nadie use mi cuenta desde un equipo compartido.  
+- **Historia:** Como usuario autenticado, quiero cerrar mi sesión, o que se cierre sola por inactividad sin perder lo que estaba escribiendo, para que nadie use mi cuenta desde un equipo compartido.  
 - **En qué se apoya el "para…":** RNF-11 (seguridad de sesión); no hay un problema P-xxx directo.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un usuario autenticado, cuando selecciona 'Cerrar Sesión', entonces el sistema invalida el token, elimina la cookie y lo redirige a la pantalla de inicio de sesión.
@@ -115,7 +113,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Usuario del Sistema  
-- **Historia (borrador):** Como usuario que olvidó su contraseña, quiero recibir en mi correo un enlace para definir una contraseña nueva, para recuperar mi acceso sin depender de otra persona.  
+- **Historia:** Como usuario que olvidó su contraseña, quiero recibir en mi correo un enlace para definir una contraseña nueva, para recuperar mi acceso sin depender de otra persona.  
 - **En qué se apoya el "para…":** RNF-11; no hay un problema P-xxx directo.  
 - **Relación en el SRS:** Extiende (<<extend>>) RF-SIS-01 Iniciar Sesión.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -128,7 +126,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Administrador  
-- **Historia (borrador):** Como Administrador, quiero registrar, modificar, inactivar y desbloquear las cuentas del personal asignando un único rol a cada una, para controlar quién entra al sistema y con qué permisos.  
+- **Historia:** Como Administrador, quiero registrar, modificar, inactivar y desbloquear las cuentas del personal asignando un único rol a cada una, para controlar quién entra al sistema y con qué permisos.  
 - **En qué se apoya el "para…":** RNF-10 y RNF-12; no hay un problema P-xxx directo.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado el formulario de registro de usuario, cuando falta algún campo obligatorio, entonces el sistema rechaza el registro señalando el campo faltante.
@@ -143,7 +141,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Sistema (incluido en Iniciar Sesión)  
-- **Historia (borrador):** Como usuario autenticado, quiero que el sistema habilite solo los módulos y operaciones de mi rol, para que no se expongan datos ni acciones que no me corresponden (por ejemplo, datos de pago al Médico).  
+- **Historia:** Como usuario autenticado, quiero que el sistema habilite solo los módulos y operaciones de mi rol, para que no se expongan datos ni acciones que no me corresponden (por ejemplo, datos de pago al Médico).  
 - **En qué se apoya el "para…":** RNF-10. El SRS define como actor al "Sistema (incluido en Iniciar Sesión)"; aquí se redacta desde el usuario que se beneficia.  
 - **Relación en el SRS:** Caso de uso incluido por RF-SIS-01. Detalla a nivel funcional el mismo mecanismo especificado como atributo de calidad en RNF-10; ambos deben mantenerse consistentes.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -158,7 +156,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Administrador  
-- **Historia (borrador):** Como Administrador, quiero consultar la bitácora de inicios de sesión, intentos fallidos y operaciones críticas, para saber quién hizo qué y cuándo.  
+- **Historia:** Como Administrador, quiero consultar la bitácora de inicios de sesión, intentos fallidos y operaciones críticas, para saber quién hizo qué y cuándo.  
 - **En qué se apoya el "para…":** RNF-13 (trazabilidad y auditoría).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado el Administrador en la bitácora, cuando aplica filtros combinados de usuario, acción, resultado y rango de fechas, entonces el sistema muestra solo los registros que cumplen todos los criterios en un máximo de 3 segundos.
@@ -173,7 +171,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Administrador  
-- **Historia (borrador):** Como Administrador, quiero registrar, modificar e inactivar las sucursales de la clínica, para que Matriz Sur, La Arcadia y Sangolquí queden disponibles para consultorios, médicos y búsqueda de citas.  
+- **Historia:** Como Administrador, quiero registrar, modificar e inactivar las sucursales de la clínica, para que Matriz Sur, La Arcadia y Sangolquí queden disponibles para consultorios, médicos y búsqueda de citas.  
 - **En qué se apoya el "para…":** P-003 (hoy la gestión depende de una sola recepción en Matriz Sur).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado el formulario de sucursal, cuando el nombre ya existe o está fuera del rango de 3 a 50 caracteres, entonces el sistema rechaza el registro.
@@ -185,7 +183,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Administrador  
-- **Historia (borrador):** Como Administrador, quiero registrar y mantener los consultorios de cada sucursal, para evitar que dos médicos ocupen el mismo consultorio al mismo tiempo.  
+- **Historia:** Como Administrador, quiero registrar y mantener los consultorios de cada sucursal, para evitar que dos médicos ocupen el mismo consultorio al mismo tiempo.  
 - **En qué se apoya el "para…":** P-004 (gestión de horarios de médicos); lo usa RF-DIS-01.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un código que no cumple la máscara CON-NN o que ya existe en la misma sucursal, cuando se intenta guardar, entonces el sistema rechaza el registro.
@@ -196,7 +194,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Administrador  
-- **Historia (borrador):** Como Administrador, quiero registrar las especialidades con su duración de cita y su tarifa base, para que la agenda y el cobro usen datos consistentes.  
+- **Historia:** Como Administrador, quiero registrar las especialidades con su duración de cita y su tarifa base, para que la agenda y el cobro usen datos consistentes.  
 - **En qué se apoya el "para…":** P-010 (procesos manuales propensos a error); lo usan RF-PAG-01 y RF-PAG-02.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un nombre de especialidad duplicado o fuera del rango de 3 a 50 caracteres, cuando se intenta guardar, entonces el sistema rechaza el registro.
@@ -208,7 +206,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Administrador  
-- **Historia (borrador):** Como Administrador, quiero registrar a los médicos con las especialidades que atienden y las sucursales donde trabajan, para que cada médico pueda publicar su disponibilidad y recibir citas.  
+- **Historia:** Como Administrador, quiero registrar a los médicos con las especialidades que atienden y las sucursales donde trabajan, para que cada médico pueda publicar su disponibilidad y recibir citas.  
 - **En qué se apoya el "para…":** P-004 (disponibilidad dinámica de médicos).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado el formulario de médico, cuando falta algún campo obligatorio o no se asigna al menos una especialidad y una sucursal, entonces el sistema rechaza el registro.
@@ -220,7 +218,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Administrador  
-- **Historia (borrador):** Como Administrador, quiero definir el horario global de atención y registrar excepciones como feriados o cierres, para que ningún bloque de disponibilidad ni cita quede fuera del horario de la clínica.  
+- **Historia:** Como Administrador, quiero definir el horario global de atención y registrar excepciones como feriados o cierres, para que ningún bloque de disponibilidad ni cita quede fuera del horario de la clínica.  
 - **En qué se apoya el "para…":** P-004 y P-010.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un día marcado como abierto, cuando la hora de inicio es mayor o igual a la hora de fin, entonces el sistema rechaza el cambio.
@@ -235,7 +233,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Paciente, Recepcionista  
-- **Historia (borrador):** Como paciente (o Recepcionista a solicitud del paciente), quiero registrar mis datos una sola vez, para poder agendar citas y que mis datos no se pierdan.  
+- **Historia:** Como paciente (o Recepcionista a solicitud del paciente), quiero registrar mis datos una sola vez, para poder agendar citas y que mis datos no se pierdan.  
 - **En qué se apoya el "para…":** P-009 (pérdida de datos de pacientes).  
 - **Relación en el SRS:** Incluye (<<include>>) RF-PAC-02 Registrar Consentimiento de Datos.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -250,7 +248,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Paciente (incluido en Registrar Paciente)  
-- **Historia (borrador):** Como paciente, quiero aceptar o revocar de forma explícita el tratamiento de mis datos personales, para que mi información se use conforme a la LOPDP.  
+- **Historia:** Como paciente, quiero aceptar o revocar de forma explícita el tratamiento de mis datos personales, para que mi información se use conforme a la LOPDP.  
 - **En qué se apoya el "para…":** RNF-12 (protección de datos personales); no hay un problema P-xxx directo.  
 - **Relación en el SRS:** Caso de uso incluido por RF-PAC-01.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -264,7 +262,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Paciente, Recepcionista  
-- **Historia (borrador):** Como paciente o Recepcionista, quiero actualizar los datos del paciente (el paciente su contacto; la Recepcionista también su identificación), para que los recordatorios y avisos lleguen al contacto correcto.  
+- **Historia:** Como paciente o Recepcionista, quiero actualizar los datos del paciente (el paciente su contacto; la Recepcionista también su identificación), para que los recordatorios y avisos lleguen al contacto correcto.  
 - **En qué se apoya el "para…":** P-002 (ausentismo) y P-009.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un paciente existente, cuando se intenta editar el campo cédula, entonces el sistema no permite su modificación.
@@ -276,26 +274,26 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Recepcionista, Médico  
-- **Historia (borrador):** Como Recepcionista o Médico, quiero buscar pacientes registrados por cédula o por nombre, para agendar, cobrar o consultar sin duplicar registros ni depender de papel.  
+- **Historia:** Como Recepcionista o Médico, quiero buscar pacientes registrados por cédula o por nombre, para agendar, cobrar o consultar sin duplicar registros ni depender de papel.  
 - **En qué se apoya el "para…":** P-003 y P-010. Es precondición de RF-CIT-03, RF-CIT-04 y RF-PAG-02.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado una cédula registrada, cuando la Recepcionista busca por cédula, entonces el sistema muestra exactamente ese paciente en un máximo de 3 segundos.
   - CA-02 Dado un texto de al menos 3 caracteres, cuando se busca por nombre, entonces el sistema muestra los pacientes cuyo nombre o apellido lo contiene.
   - CA-03 Dado un usuario con rol Médico, cuando busca un paciente que nunca tuvo cita con él, entonces el sistema no lo muestra en los resultados.
   - CA-04 Dado una búsqueda sin resultados realizada por la Recepcionista, cuando se ejecuta, entonces el sistema muestra 'No se encontraron pacientes' y ofrece registrar uno nuevo.
-- **Observación:** Hallazgo abierto (ver tarea G2-53): el texto del RF menciona búsqueda por correo o celular, pero ningún CA define si es exacta o parcial; "100 resultados por página" no tiene CA.
+- **Observación:** Resuelto en la errata E-04: la búsqueda por correo o celular es exacta y los resultados se paginan de 100 en 100 (nuevos CA-05 y CA-06).
 
 ### RF-PAC-05 — Consultar Historial de Citas (G2-28)
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Paciente, Médico  
-- **Historia (borrador):** Como paciente (o Médico tratante), quiero ver el historial administrativo de mis citas, para saber qué cité, cancelé o atendí sin llamar a recepción.  
+- **Historia:** Como paciente (o Médico tratante), quiero ver el historial administrativo de mis citas, para saber qué cité, cancelé o atendí sin llamar a recepción.  
 - **En qué se apoya el "para…":** P-003 (sobrecarga de la recepcionista).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un paciente autenticado, cuando abre 'Mis Citas', entonces el sistema muestra únicamente sus citas ordenadas por fecha descendente.
   - CA-02 Dado una cita próxima que inicia en menos de 4 horas, cuando el paciente la visualiza, entonces el sistema no habilita las opciones Cancelar ni Reprogramar.
   - CA-03 Dado un médico que consulta el historial de un paciente suyo, cuando se muestra, entonces no se incluye ningún dato de pago ni información clínica.
-- **Observación:** Hallazgo abierto (ver tarea G2-53): el CA-02 dice "menos de 4 horas" y el texto del RF "más de 4 horas"; no hay CA para exactamente 4 horas, ni CA de filtros ni de descarga de recibos.
+- **Observación:** Resuelto en la errata E-02 y E-03: Cancelar y Reprogramar solo con más de 4 horas; filtros Próximas/Pasadas/Canceladas y descarga de recibos (nuevos CA-04 y CA-05).
 
 ---
 
@@ -305,7 +303,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Paciente y Recepcionista (a través de los casos de uso que lo incluyen)  
-- **Historia (borrador):** Como paciente o Recepcionista, quiero buscar horarios libres por sucursal, especialidad, tipo de visita, médico, fecha y hora, para elegir una cita sin pasar por llamadas ni listas manuales.  
+- **Historia:** Como paciente o Recepcionista, quiero buscar horarios libres por sucursal, especialidad, tipo de visita, médico, fecha y hora, para elegir una cita sin pasar por llamadas ni listas manuales.  
 - **En qué se apoya el "para…":** P-003 y P-004.  
 - **Relación en el SRS:** Caso de uso incluido por RF-CIT-02, RF-CIT-03 y RF-CIT- 06.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -318,7 +316,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Paciente  
-- **Historia (borrador):** Como paciente, quiero reservar temporalmente un horario y elegir si pago en línea o en caja, para asegurar mi cupo mientras completo el pago, sin dobles reservas.  
+- **Historia:** Como paciente, quiero reservar temporalmente un horario y elegir si pago en línea o en caja, para asegurar mi cupo mientras completo el pago, sin dobles reservas.  
 - **En qué se apoya el "para…":** P-003 y RNF-04 (cero dobles reservas).  
 - **Relación en el SRS:** Incluye (<<include>>) RF-CIT-01 Buscar Disponibilidad.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -332,7 +330,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Recepcionista  
-- **Historia (borrador):** Como Recepcionista, quiero agendar citas para cualquier paciente registrado, en cualquier sucursal, por teléfono o en persona, para atender a quien no usa el portal sin ser el cuello de botella.  
+- **Historia:** Como Recepcionista, quiero agendar citas para cualquier paciente registrado, en cualquier sucursal, por teléfono o en persona, para atender a quien no usa el portal sin ser el cuello de botella.  
 - **En qué se apoya el "para…":** P-003 (sobrecarga de la recepcionista, crítico).  
 - **Relación en el SRS:** Incluye (<<include>>) RF-CIT-01 Buscar Disponibilidad.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -345,7 +343,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Recepcionista  
-- **Historia (borrador):** Como Recepcionista, quiero agendar de inmediato a quien llega sin cita en las sucursales habilitadas, para atender la demanda espontánea del sector.  
+- **Historia:** Como Recepcionista, quiero agendar de inmediato a quien llega sin cita en las sucursales habilitadas, para atender la demanda espontánea del sector.  
 - **En qué se apoya el "para…":** P-005 (atención sin cita previa, Sangolquí).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado una sucursal sin el indicador 'Atiende walk-in', cuando la Recepcionista intenta agendar un walk-in, entonces el sistema no habilita la opción.
@@ -356,7 +354,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Paciente, Recepcionista  
-- **Historia (borrador):** Como paciente (o Recepcionista a solicitud del paciente), quiero cancelar una cita con la anticipación mínima, para liberar el cupo de inmediato y reducir las cancelaciones de último minuto.  
+- **Historia:** Como paciente (o Recepcionista a solicitud del paciente), quiero cancelar una cita con la anticipación mínima, para liberar el cupo de inmediato y reducir las cancelaciones de último minuto.  
 - **En qué se apoya el "para…":** P-001 (cancelaciones tardías).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado una cita CONFIRMADA que inicia en más de 4 horas, cuando el paciente la cancela indicando un motivo, entonces la cita pasa a CANCELADA y el cupo aparece disponible de inmediato.
@@ -368,7 +366,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Paciente, Recepcionista  
-- **Historia (borrador):** Como paciente o Recepcionista, quiero cambiar fecha, hora, médico o sucursal de una cita conservando su estado y su pago, para no perder la cita ni el dinero al reagendar.  
+- **Historia:** Como paciente o Recepcionista, quiero cambiar fecha, hora, médico o sucursal de una cita conservando su estado y su pago, para no perder la cita ni el dinero al reagendar.  
 - **En qué se apoya el "para…":** P-001 (cancelaciones tardías).  
 - **Relación en el SRS:** Incluye (<<include>>) RF-CIT-01 Buscar Disponibilidad.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -380,7 +378,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Recepcionista  
-- **Historia (borrador):** Como Recepcionista, quiero cancelar citas por causas de la clínica, incluso todas las de un médico en una fecha en una sola operación, para avisar y devolver el pago sin hacerlo cita por cita.  
+- **Historia:** Como Recepcionista, quiero cancelar citas por causas de la clínica, incluso todas las de un médico en una fecha en una sola operación, para avisar y devolver el pago sin hacerlo cita por cita.  
 - **En qué se apoya el "para…":** P-004 y P-010.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado una cita que inicia en menos de 4 horas, cuando la Recepcionista la cancela por el centro indicando el motivo, entonces la cita pasa a CANCELADA_CENTRO.
@@ -391,7 +389,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Paciente  
-- **Historia (borrador):** Como paciente, quiero recibir recordatorios 24 h y 4 h antes y confirmar mi asistencia con un enlace, para no olvidar la cita y que la clínica libere el cupo si no confirmo.  
+- **Historia:** Como paciente, quiero recibir recordatorios 24 h y 4 h antes y confirmar mi asistencia con un enlace, para no olvidar la cita y que la clínica libere el cupo si no confirmo.  
 - **En qué se apoya el "para…":** P-002 (ausentismo) y P-006 (WhatsApp bloqueado: se usan correo y SMS). El SRS lo define como proceso automático.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado una cita programada, cuando faltan 24 horas (±10 minutos) para su inicio, entonces el sistema envía el recordatorio por correo y SMS con el enlace de confirmación.
@@ -408,7 +406,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Paciente  
-- **Historia (borrador):** Como paciente, quiero pagar mi cita con tarjeta mediante una pasarela certificada PCI DSS, para confirmar mi cupo sin ir a caja.  
+- **Historia:** Como paciente, quiero pagar mi cita con tarjeta mediante una pasarela certificada PCI DSS, para confirmar mi cupo sin ir a caja.  
 - **En qué se apoya el "para…":** P-003; el pago hoy es solo presencial.  
 - **Relación en el SRS:** Incluye (<<include>>) RF-PAG-03 Generar Recibo.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -422,7 +420,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Recepcionista  
-- **Historia (borrador):** Como Recepcionista, quiero registrar el pago presencial de una cita pendiente, para confirmar la cita y cerrar el cobro con comprobante.  
+- **Historia:** Como Recepcionista, quiero registrar el pago presencial de una cita pendiente, para confirmar la cita y cerrar el cobro con comprobante.  
 - **En qué se apoya el "para…":** P-010 (procesos manuales propensos a error).  
 - **Relación en el SRS:** Incluye (<<include>>) RF-PAG-03 Generar Recibo.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -435,7 +433,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Sistema (incluido en RF-PAG-01 y RF-PAG-02)  
-- **Historia (borrador):** Como paciente, quiero recibir por correo un recibo con número único y código QR, para tener un comprobante de mi pago (no reemplaza la factura electrónica del SRI).  
+- **Historia:** Como paciente, quiero recibir por correo un recibo con número único y código QR, para tener un comprobante de mi pago (no reemplaza la factura electrónica del SRI).  
 - **En qué se apoya el "para…":** P-010. El SRS define como actor al "Sistema (incluido en RF-PAG-01 y RF-PAG-02)".  
 - **Relación en el SRS:** Caso de uso incluido por RF-PAG-01 y RF-PAG-02.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -447,7 +445,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Administrador  
-- **Historia (borrador):** Como Administrador, quiero procesar las solicitudes de reembolso que generan las cancelaciones, para devolver el 100 % del pago sin duplicados ni errores manuales.  
+- **Historia:** Como Administrador, quiero procesar las solicitudes de reembolso que generan las cancelaciones, para devolver el 100 % del pago sin duplicados ni errores manuales.  
 - **En qué se apoya el "para…":** P-010 (procesos manuales propensos a error).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado una solicitud de reembolso PENDIENTE, cuando el Administrador la procesa, entonces el sistema registra el reembolso por el 100% del pago original y la marca como REEMBOLSADO.
@@ -462,7 +460,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Médico  
-- **Historia (borrador):** Como Médico, quiero registrar mis bloques de disponibilidad, validados contra el horario global y los consultorios, para que los pacientes solo vean horarios reales.  
+- **Historia:** Como Médico, quiero registrar mis bloques de disponibilidad, validados contra el horario global y los consultorios, para que los pacientes solo vean horarios reales.  
 - **En qué se apoya el "para…":** P-004 (disponibilidad dinámica de médicos).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un bloque fuera del horario global o en una fecha de excepción, cuando se intenta guardar, entonces el sistema lo rechaza.
@@ -474,7 +472,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Médico  
-- **Historia (borrador):** Como Médico, quiero modificar o eliminar mis bloques futuros sin afectar las citas ya reservadas, para ajustar mi agenda cuando cambian mis rotativas.  
+- **Historia:** Como Médico, quiero modificar o eliminar mis bloques futuros sin afectar las citas ya reservadas, para ajustar mi agenda cuando cambian mis rotativas.  
 - **En qué se apoya el "para…":** P-004 (disponibilidad dinámica de médicos).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un bloque sin citas, cuando el médico lo elimina, entonces sus slots desaparecen de la búsqueda en un máximo de 2 segundos.
@@ -485,7 +483,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Médico  
-- **Historia (borrador):** Como Médico, quiero ver mis citas del día y las de los próximos 30 días, para preparar mi atención sin depender de la recepción.  
+- **Historia:** Como Médico, quiero ver mis citas del día y las de los próximos 30 días, para preparar mi atención sin depender de la recepción.  
 - **En qué se apoya el "para…":** P-003.  
 - **Relación en el SRS:** Es extendido por (<<extend>>) RF-DIS-04 Registrar Atención o Ausencia.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -497,7 +495,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Imprescindible  
 - **Actor(es) según el SRS:** Médico (desde Consultar Agenda del Día)  
-- **Historia (borrador):** Como Médico, quiero registrar si el paciente fue atendido o no se presentó, para cerrar el ciclo de la cita y medir el ausentismo.  
+- **Historia:** Como Médico, quiero registrar si el paciente fue atendido o no se presentó, para cerrar el ciclo de la cita y medir el ausentismo.  
 - **En qué se apoya el "para…":** P-002 y P-007.  
 - **Relación en el SRS:** Extiende (<<extend>>) RF-DIS-03 Consultar Agenda del Día. Alimenta RF-REP-03 Reporte de Ausentismo.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -505,18 +503,18 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
   - CA-02 Dado una cita CONFIRMADA con menos de 15 minutos desde su inicio, cuando el médico intenta marcar ausencia, entonces el sistema no lo permite.
   - CA-03 Dado una cita en PENDIENTE_PAGO, cuando el médico intenta marcarla como ATENDIDA, entonces el sistema lo rechaza indicando que el pago está pendiente.
   - CA-04 Dado una cita sin registro al cierre de la jornada, cuando se ejecuta el cierre, entonces el sistema la marca como AUSENTE.
-- **Observación:** Hallazgo abierto (ver tarea G2-53): el SRS permite corregir un registro hasta 24 h después, pero RNF-06 define ATENDIDA y AUSENTE como estados finales. Además, esta historia Imprescindible extiende a RF-DIS-03 (Debería tener).
+- **Observación:** Resuelto en la errata E-01 y E-06: la corrección ATENDIDA ↔ AUSENTE solo se permite dentro de 24 h, con motivo y auditoría (nuevo CA-05); RF-DIS-03 se planifica en el mismo sprint que esta historia.
 
 ### RF-DIS-05 — Recibir Notificación de Cita (G2-45)
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Médico  
-- **Historia (borrador):** Como Médico, quiero recibir notificación de citas nuevas, canceladas o reprogramadas, para mantener mi agenda al día sin revisarla constantemente.  
+- **Historia:** Como Médico, quiero recibir notificación de citas nuevas, canceladas o reprogramadas, para mantener mi agenda al día sin revisarla constantemente.  
 - **En qué se apoya el "para…":** P-010.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado una cita nueva para el médico, cuando se registra, entonces el sistema genera la notificación interna y el correo en un máximo de 1 minuto.
   - CA-02 Dado que una cita del médico se cancela o reprograma, cuando ocurre el evento, entonces el sistema notifica al médico por ambos canales.
-- **Observación:** Hallazgo abierto (ver tarea G2-53): el SRS §1.5 dice que RF-DIS-05 usa SMS, pero el RF solo define notificación interna y correo.
+- **Observación:** Resuelto en la errata E-05: el médico recibe notificación interna y correo; el SMS es solo para pacientes.
 
 ---
 
@@ -526,7 +524,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Administrador, Director General (desde los reportes que extiende)  
-- **Historia (borrador):** Como Administrador o Director General, quiero filtrar cualquier reporte por rango de fechas, sucursal, médico y especialidad, para analizar solo la parte del negocio que me interesa.  
+- **Historia:** Como Administrador o Director General, quiero filtrar cualquier reporte por rango de fechas, sucursal, médico y especialidad, para analizar solo la parte del negocio que me interesa.  
 - **En qué se apoya el "para…":** P-007 (sin reportes de gestión).  
 - **Relación en el SRS:** Extiende (<<extend>>) RF-REP-02, RF-REP-03, RF-REP- 04 y RF-REP-05.  
 - **Criterios de aceptación (SRS v4.0):**
@@ -537,7 +535,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Administrador, Director General  
-- **Historia (borrador):** Como Administrador o Director General, quiero ver el reporte de citas confirmadas del periodo, para conocer la demanda real.  
+- **Historia:** Como Administrador o Director General, quiero ver el reporte de citas confirmadas del periodo, para conocer la demanda real.  
 - **En qué se apoya el "para…":** P-007 (sin reportes de gestión).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un periodo filtrado, cuando se genera el reporte, entonces incluye solo citas que alcanzaron CONFIRMADA, con los campos y totales definidos, en un máximo de 5 segundos.
@@ -547,7 +545,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Administrador, Director General  
-- **Historia (borrador):** Como Administrador o Director General, quiero ver el porcentaje de ausentismo por médico, especialidad y sucursal con comparativa entre periodos, para decidir qué hacer contra el ausentismo.  
+- **Historia:** Como Administrador o Director General, quiero ver el porcentaje de ausentismo por médico, especialidad y sucursal con comparativa entre periodos, para decidir qué hacer contra el ausentismo.  
 - **En qué se apoya el "para…":** P-002 y P-007.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un periodo con 8 citas ATENDIDA y 2 AUSENTE para un médico, cuando se genera el reporte, entonces muestra 20,00% de ausentismo para ese médico.
@@ -557,7 +555,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Administrador, Director General  
-- **Historia (borrador):** Como Administrador o Director General, quiero ver las cancelaciones con sus motivos, tendencias y pacientes recurrentes, para atacar las causas de las cancelaciones tardías.  
+- **Historia:** Como Administrador o Director General, quiero ver las cancelaciones con sus motivos, tendencias y pacientes recurrentes, para atacar las causas de las cancelaciones tardías.  
 - **En qué se apoya el "para…":** P-001 y P-007.  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un periodo filtrado, cuando se genera el reporte, entonces muestra las cancelaciones agrupadas por motivo y por origen.
@@ -567,7 +565,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Administrador, Director General  
-- **Historia (borrador):** Como Administrador o Director General, quiero ver los pagos, los reembolsos y el ingreso neto del periodo, para conocer el resultado financiero real.  
+- **Historia:** Como Administrador o Director General, quiero ver los pagos, los reembolsos y el ingreso neto del periodo, para conocer el resultado financiero real.  
 - **En qué se apoya el "para…":** P-007 (sin reportes de gestión).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un periodo con pagos y reembolsos, cuando se genera el reporte, entonces el ingreso neto es igual al total de pagos aprobados menos el total de reembolsos.
@@ -577,7 +575,7 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 - **Prioridad:** Debería tener  
 - **Actor(es) según el SRS:** Administrador, Director General  
-- **Historia (borrador):** Como Administrador o Director General, quiero exportar los reportes a PDF o Excel, para compartirlos en reuniones de dirección.  
+- **Historia:** Como Administrador o Director General, quiero exportar los reportes a PDF o Excel, para compartirlos en reuniones de dirección.  
 - **En qué se apoya el "para…":** P-007 (sin reportes de gestión).  
 - **Criterios de aceptación (SRS v4.0):**
   - CA-01 Dado un reporte filtrado, cuando se exporta en PDF, entonces el archivo se descarga en un máximo de 5 segundos y no permite edición.
@@ -586,6 +584,6 @@ P-008 (sin integración con historias clínicas) está fuera de alcance del SRS 
 
 ---
 
-## Siguiente paso
+## Uso en Jira
 
-Cuando el equipo valide los "para…", se pega cada historia al inicio de la descripción de su issue en Jira (39 ediciones) y este archivo se sube a la carpeta `1.3 Historias de usuario/`. Las historias con hallazgo se cierran después de aprobar la errata del SRS (G2-53).
+Cada historia está al inicio de la descripción de su issue en Jira (G2-13 a G2-51). La matriz de historias con estimaciones está en `Unidad 2/1. ELICITACION/1.3 Historias de usuario/MTZHU_G2_V1.xlsx`.

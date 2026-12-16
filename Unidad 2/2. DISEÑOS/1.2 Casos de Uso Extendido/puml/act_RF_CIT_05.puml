@@ -1,0 +1,35 @@
+@startuml
+title CU-CIT-05 Cancelar Cita (RF-CIT-05) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Paciente / Recepcionista|
+start
+:Seleccionar la cita;
+|Sistema|
+if (¿Faltan más de 4 horas?) then (no)
+  :Rechazar: "La cita no puede cancelarse con menos\nde 4 horas de anticipación" (CA-02);
+  stop
+else (sí)
+endif
+|Paciente / Recepcionista|
+:Seleccionar el motivo y confirmar;
+|Sistema|
+if (¿Motivo seleccionado?) then (no)
+  :Rechazar la acción (CA-03);
+  stop
+else (sí)
+endif
+:Cita -> CANCELADA y liberar el cupo de inmediato (CA-01);
+if (¿La cita estaba pagada?) then (sí)
+  :Generar solicitud de reembolso del 100 % (CA-04);
+else (no)
+endif
+:Notificar al paciente y al médico (Adapter / RF-DIS-05);
+:Registrar en la auditoría (RNF-13);
+stop
+@enduml

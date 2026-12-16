@@ -1,0 +1,44 @@
+@startuml
+title CU-CIT-02 Pre-reservar Cita (RF-CIT-02) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Paciente|
+start
+:Buscar disponibilidad «include» CU-CIT-01;
+:Seleccionar un slot libre;
+|Sistema|
+if (¿El slot sigue libre? (RNF-04)) then (no)
+  :Mostrar "El horario seleccionado ya no está disponible" (CA-02);
+  stop
+else (sí)
+endif
+:Construir la cita con CitaBuilder\nestado PRE_RESERVADA, expira en 10 min;
+:Bloquear el slot y mostrar el tiempo restante (CA-01);
+|Paciente|
+if (¿Acción antes de 10 minutos?) then (no)
+  |Sistema|
+  :Liberar el slot, cita -> EXPIRADA (CA-04);
+  stop
+else (sí)
+endif
+|Paciente|
+if (¿Forma de pago?) then (en línea)
+  :Pagar en línea «extend» CU-PAG-01;
+else (en caja)
+  |Sistema|
+  if (¿Tiene 2 citas en PENDIENTE_PAGO?) then (sí)
+    :Permitir solo "Pagar en línea" (CA-05);
+    stop
+  else (no)
+    :Cita -> PENDIENTE_PAGO y avisar que debe\nconfirmar asistencia y pagar (CA-03);
+  endif
+endif
+|Sistema|
+:Registrar la transición en la auditoría (RNF-06, RNF-13);
+stop
+@enduml

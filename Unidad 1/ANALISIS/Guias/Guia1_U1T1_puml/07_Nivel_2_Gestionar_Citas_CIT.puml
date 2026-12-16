@@ -1,0 +1,50 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #DCEBF7
+  BorderColor #1F4E79
+}
+
+title Figura 7. Nivel 2 - Gestionar Citas (CIT)
+
+actor "Paciente" as Pac
+actor "Recepcionista" as Rec
+actor "Servicios de correo y SMS" as Ext <<sistema externo>>
+
+rectangle "Gestionar Citas (CIT)" {
+  usecase "Buscar Disponibilidad\n(RF-CIT-01)" as RF_CIT_01
+  usecase "Pre-reservar Cita\n(RF-CIT-02)" as RF_CIT_02
+  usecase "Agendar Cita\npor Recepción (RF-CIT-03)" as RF_CIT_03
+  usecase "Agendar Walk-in\n(RF-CIT-04)" as RF_CIT_04
+  usecase "Cancelar Cita\n(RF-CIT-05)" as RF_CIT_05
+  usecase "Reprogramar Cita\n(RF-CIT-06)" as RF_CIT_06
+  usecase "Cancelar Cita\npor el Centro (RF-CIT-07)" as RF_CIT_07
+  usecase "Recibir Recordatorio y\nConfirmar Asistencia (RF-CIT-08)" as RF_CIT_08
+}
+
+Pac --> RF_CIT_02
+Pac --> RF_CIT_05
+Pac --> RF_CIT_06
+Pac --> RF_CIT_08
+
+Rec --> RF_CIT_03
+Rec --> RF_CIT_04
+Rec --> RF_CIT_05
+Rec --> RF_CIT_06
+Rec --> RF_CIT_07
+RF_CIT_08 -- Ext
+
+RF_CIT_02 ..> RF_CIT_01 : <<include>>
+RF_CIT_03 ..> RF_CIT_01 : <<include>>
+RF_CIT_06 ..> RF_CIT_01 : <<include>>
+
+note right of RF_CIT_01
+  Actores: Paciente y Recepcionista
+  (a través de los casos de uso
+  que lo incluyen)
+end note
+@enduml

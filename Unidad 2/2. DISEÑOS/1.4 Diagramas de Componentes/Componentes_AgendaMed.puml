@@ -1,0 +1,63 @@
+@startuml
+title Diagrama de componentes - AgendaMed Renacer
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam component {
+  BackgroundColor #FCE4FA
+  BorderColor #8E1F86
+}
+package "Frontend web" {
+  [Portal Paciente] as FP
+  [Portal Recepción] as FR
+  [Portal Médico] as FM
+  [Panel Administrador] as FA
+  [Panel Director General] as FD
+}
+package "Backend AgendaMed (Spring Boot)" {
+  [Seguridad (SIS)\nlogin, roles, JWT, auditoría] as SIS
+  [Configuración (CFG)\nsucursales, consultorios,\nespecialidades, médicos, horario] as CFG
+  [Pacientes (PAC)\nregistro, consentimiento, búsqueda] as PAC
+  [Citas (CIT)\nBuilder, máquina de estados] as CIT
+  [Disponibilidad (DIS)\nPrototype de bloques] as DIS
+  [Pagos (PAG)\nrecibos, reembolsos] as PAG
+  [Reportes (REP)\nfiltros, exportación PDF/Excel] as REP
+  [Notificaciones\nNotificador (Adapter)] as NOT
+  [Planificador\nrecordatorios, expiraciones,\ncierre de jornada] as JOB
+  interface "API REST /api/v1" as REST
+}
+database "PostgreSQL" as DB
+cloud "Pasarela PCI DSS" as PG
+cloud "SMTP / SMS" as MSG
+
+FP --> REST
+FR --> REST
+FM --> REST
+FA --> REST
+FD --> REST
+REST - SIS
+SIS --> CFG
+SIS --> PAC
+SIS --> CIT
+SIS --> DIS
+SIS --> PAG
+SIS --> REP
+CIT --> DIS : consulta y reserva slots
+CIT --> PAC : paciente
+CIT --> PAG : pago / reembolso
+CIT --> NOT
+DIS --> CFG : horario global, consultorios
+PAG --> NOT : recibo
+JOB --> CIT
+JOB --> NOT
+REP ..> CIT : solo lectura
+REP ..> PAG : solo lectura
+PAG --> PG : PasarelaPagoAdapter
+NOT --> MSG : EmailAdapter / SmsAdapter
+SIS --> DB
+CFG --> DB
+PAC --> DB
+CIT --> DB
+DIS --> DB
+PAG --> DB
+REP --> DB
+@enduml

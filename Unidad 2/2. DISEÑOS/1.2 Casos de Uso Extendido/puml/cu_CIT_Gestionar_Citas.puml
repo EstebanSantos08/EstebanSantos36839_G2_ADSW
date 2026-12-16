@@ -1,0 +1,53 @@
+@startuml
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FCE4FA
+  BorderColor #8E1F86
+}
+title Casos de uso extendidos - Gestionar Citas (CIT)
+actor "Paciente" as Pac
+actor "Recepcionista" as Rec
+actor "Médico" as Med
+actor "Proceso automático\n(planificador)" as Job
+actor "Servicio de correo / SMS" as Msg
+rectangle "AgendaMed Renacer - Gestionar Citas" {
+  usecase "CU-CIT-01\nBuscar Disponibilidad" as C1
+  usecase "CU-CIT-02\nPre-reservar Cita" as C2
+  usecase "CU-CIT-03\nAgendar Cita por Recepción" as C3
+  usecase "CU-CIT-04\nAgendar Walk-in" as C4
+  usecase "CU-CIT-05\nCancelar Cita" as C5
+  usecase "CU-CIT-06\nReprogramar Cita" as C6
+  usecase "CU-CIT-07\nCancelar Cita por el Centro" as C7
+  usecase "CU-CIT-08\nRecibir Recordatorio y\nConfirmar Asistencia" as C8
+  usecase "RF-PAC-04\nBuscar Paciente" as P4
+  usecase "CU-PAG-01\nPagar Cita en Línea" as G1
+  usecase "CU-PAG-02\nProcesar Pago en Caja" as G2
+  usecase "RF-DIS-05\nRecibir Notificación de Cita" as D5
+}
+Pac --> C2
+Pac --> C5
+Pac --> C6
+Pac --> C8
+Rec --> C3
+Rec --> C4
+Rec --> C5
+Rec --> C6
+Rec --> C7
+Job --> C8
+C2 ..> C1 : <<include>>
+C3 ..> C1 : <<include>>
+C6 ..> C1 : <<include>>
+C3 ..> P4 : <<include>>
+C4 ..> P4 : <<include>>
+C4 ..> G2 : <<include>>
+G1 ..> C2 : <<extend>>\n(elige pagar en línea)
+C5 ..> D5 : <<include>>
+C6 ..> D5 : <<include>>
+C4 ..> D5 : <<include>>
+D5 -- Med
+C8 -- Msg
+C7 -- Msg
+@enduml

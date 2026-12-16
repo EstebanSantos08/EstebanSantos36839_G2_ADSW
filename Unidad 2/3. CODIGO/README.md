@@ -23,3 +23,9 @@ javac -encoding UTF-8 -d bin (Get-ChildItem -Recurse src -Filter *.java | ForEac
 java -cp bin Main
 ```
 *(Para ejecutar pruebas rápidas por consola sin abrir ventana: `java -cp bin Main --cli`)*
+
+## Relación con el sistema final
+
+Este código es la implementación de práctica de los 3 patrones (Unidad 2) en **Java 17 + Swing**, con datos en memoria y servicios externos simulados (`ServiciosExternosSimulados`). El sistema AgendaMed se construirá como aplicación web con el stack definido en `2. DISEÑOS/1.1 Diseño de arquitectura/Arquitectura_AgendaMed.md`: **Java 17 + Spring Boot 3, PostgreSQL 16 y frontend HTML + Tailwind CSS**. Las clases `CitaBuilder`, `DirectorCita`, `Prototipo`, `RegistroPlantillas`, `PasarelaPago` y `Notificador` pasan tal cual a la capa de dominio e infraestructura del backend.
+
+Jira: Epic Construcción (G2-12) · Patrones en el Epic Diseño (G2-9).

@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #DCEBF7
+  BorderColor #1F4E79
+}
+
+title Figura 6. Nivel 2 - Gestionar Pacientes (PAC)
+
+actor "Paciente" as Pac
+actor "Recepcionista" as Rec
+actor "Médico" as Med
+
+rectangle "Gestionar Pacientes (PAC)" {
+  usecase "Registrar Paciente\n(RF-PAC-01)" as RF_PAC_01
+  usecase "Registrar Consentimiento\nde Datos (RF-PAC-02)" as RF_PAC_02
+  usecase "Modificar Datos\nde Paciente (RF-PAC-03)" as RF_PAC_03
+  usecase "Buscar Paciente\n(RF-PAC-04)" as RF_PAC_04
+  usecase "Consultar Historial\nde Citas (RF-PAC-05)" as RF_PAC_05
+}
+
+Pac --> RF_PAC_01
+Pac --> RF_PAC_03
+Pac --> RF_PAC_05
+Rec --> RF_PAC_01
+Rec --> RF_PAC_03
+Rec --> RF_PAC_04
+RF_PAC_04 -- Med
+RF_PAC_05 -- Med
+
+RF_PAC_01 ..> RF_PAC_02 : <<include>>
+@enduml

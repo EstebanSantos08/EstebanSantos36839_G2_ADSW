@@ -1,0 +1,36 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam dpi 150
+
+skinparam defaultFontName Arial
+skinparam usecase {
+BackgroundColor #DCEBF7
+BorderColor #1F4E79
+}
+title Figura 1. Nivel 0 - Sistema de Agendamiento de Citas AgendaMed Renacer
+actor "Paciente" as Pac
+actor "Recepcionista" as Rec
+actor "Médico" as Med
+actor "Administrador" as Adm
+actor "Director General" as Dir
+rectangle "AgendaMed Renacer - Nivel 0" {
+usecase "Administrar Sistema\n(RF-N0-01 · Módulo SIS)" as RF_N0_01
+usecase "Configurar Clínica\n(RF-N0-02 · Módulo CFG)" as RF_N0_02
+usecase "Gestionar Agendamiento\n(RF-N0-03 · Módulos PAC · CIT · PAG · DIS)" as RF_N0_03
+usecase "Generar Reportes\n(RF-N0-04 · Módulo REP)" as RF_N0_04
+}
+Pac --> RF_N0_01
+Rec --> RF_N0_01
+Med --> RF_N0_01
+RF_N0_01 -- Adm
+RF_N0_01 -- Dir
+RF_N0_02 -- Adm
+Pac --> RF_N0_03
+Rec --> RF_N0_03
+Med --> RF_N0_03
+RF_N0_03 -- Adm
+RF_N0_04 -- Adm
+RF_N0_04 -- Dir
+@enduml

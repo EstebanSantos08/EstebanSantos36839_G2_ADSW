@@ -1,0 +1,35 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #DCEBF7
+  BorderColor #1F4E79
+}
+
+title Figura 4. Nivel 1 - Gestionar Agendamiento
+
+actor "Paciente" as Pac
+actor "Recepcionista" as Rec
+actor "Médico" as Med
+actor "Administrador" as Adm
+
+rectangle "Gestionar Agendamiento" {
+  usecase "Gestionar Pacientes\n(Módulo PAC)" as AGE_PAC
+  usecase "Gestionar Citas\n(Módulo CIT)" as AGE_CIT
+  usecase "Gestionar Pagos\n(Módulo PAG)" as AGE_PAG
+  usecase "Gestionar Disponibilidad\n(Módulo DIS)" as AGE_DIS
+}
+
+Pac --> AGE_PAC
+Pac --> AGE_CIT
+Pac --> AGE_PAG
+Rec --> AGE_PAC
+Rec --> AGE_CIT
+Rec --> AGE_PAG
+AGE_PAC -- Med
+AGE_DIS -- Med
+AGE_PAG -- Adm
+@enduml

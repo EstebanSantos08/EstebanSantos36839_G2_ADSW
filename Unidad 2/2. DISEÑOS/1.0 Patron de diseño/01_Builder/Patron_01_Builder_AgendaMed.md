@@ -2,7 +2,7 @@
 
 - **Proyecto:** AgendaMed Renacer v4.0 (Centro Médico Renacer — 3 sucursales, 15 médicos)
 - **Grupo:** NRC 36839 · Grupo 2 (Esteban Santos, Brayan Criollo, Maycol Celi)
-- **Sprint asignado:** Sprint 4 (`G2-62` — Documento de patrones de diseño) · Trazabilidad en Sprint 6 (`G2-65`)
+- **Sprint asignado:** Sprint 4 · Epic Diseño (`G2-9`), trabajo "Documento de patrones de diseño" (Brayan Criollo)
 - **Tipo de patrón:** Creacional
 - **Módulos del SRS impactados:** Módulo CIT (Gestionar Citas) y RNF-06 (Integridad y estados de la cita)
 

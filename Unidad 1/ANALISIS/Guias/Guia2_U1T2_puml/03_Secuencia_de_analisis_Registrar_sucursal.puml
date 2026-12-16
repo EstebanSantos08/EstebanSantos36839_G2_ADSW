@@ -1,0 +1,54 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam maxMessageSize 130
+
+skinparam ParticipantPadding 2
+skinparam BoxPadding 4
+skinparam defaultFontName Arial
+skinparam sequence {
+  ParticipantBackgroundColor #DCEBF7
+  ParticipantBorderColor #1F4E79
+  ActorBackgroundColor #DCEBF7
+  ActorBorderColor #1F4E79
+  LifeLineBorderColor #1F4E79
+}
+title Figura 3. Secuencia de análisis - Registrar sucursal
+autonumber
+
+actor "Administrador" as Adm
+boundary "Formulario\nGestionSucursales" as UI
+control "ControlSucursal" as Ctrl
+entity "Sucursal" as Suc
+entity "Registro\nAuditoria" as Aud
+database "Repositorio\nSucursal" as RepoS
+database "Repositorio\nAuditoria" as RepoA
+
+Adm -> UI : Ingresa nombre, dirección, teléfono\ny marca si atiende walk-in
+Adm -> UI : clickRegistrar()
+UI -> Ctrl : registrarSucursal(nombre, direccion, telefono, atiendeWalkIn)
+Ctrl -> Ctrl : validarDatos(nombre, direccion, telefono, atiendeWalkIn)
+alt datos inválidos
+  Ctrl --> UI : Resultado con error (campo inválido)
+  UI -> UI : mostrarMensaje(mensaje)
+  UI --> Adm : Indica el campo que debe corregir
+else datos válidos
+  Ctrl -> RepoS : existeNombre(nombre, 0)
+  RepoS --> Ctrl : existe
+  alt nombre ya registrado
+    Ctrl --> UI : Resultado con error (nombre duplicado)
+    UI -> UI : mostrarMensaje(mensaje)
+    UI --> Adm : Rechaza el registro
+  else nombre disponible
+    Ctrl -> Suc : new Sucursal(nombre, direccion, telefono, atiendeWalkIn)
+    Ctrl -> RepoS : guardar(sucursal)
+    RepoS --> Ctrl : guardado correcto
+    Ctrl -> Aud : new RegistroAuditoria(usuario, "REGISTRAR", "Sucursal", "EXITOSO")
+    Ctrl -> RepoA : registrar(registro)
+    RepoA --> Ctrl : registro correcto
+    Ctrl --> UI : Resultado exitoso
+    UI -> UI : mostrarMensaje(mensaje)
+    UI --> Adm : Muestra mensaje y tabla actualizada
+  end
+end
+@enduml

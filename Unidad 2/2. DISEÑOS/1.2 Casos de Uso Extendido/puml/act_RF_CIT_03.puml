@@ -1,0 +1,29 @@
+@startuml
+title CU-CIT-03 Agendar Cita por Recepción (RF-CIT-03) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Recepcionista|
+start
+:Buscar al paciente «include» RF-PAC-04;
+:Buscar disponibilidad «include» CU-CIT-01;
+:Seleccionar el slot y confirmar;
+|Sistema|
+if (¿El slot sigue libre? (RNF-04)) then (no)
+  :Rechazar: "El horario seleccionado ya no está disponible" (CA-04);
+  stop
+else (sí)
+endif
+:DirectorCita arma la cita en PENDIENTE_PAGO con\n"Agendada por: Recepcionista [nombre]" (CA-01);
+if (¿Inicia en menos de 2 horas?) then (sí)
+  :Registrar con asistencia confirmada (CA-03);
+else (no)
+endif
+:Enviar correo y SMS al paciente mediante Notificador (CA-02);
+:Registrar en la auditoría (RNF-13);
+stop
+@enduml

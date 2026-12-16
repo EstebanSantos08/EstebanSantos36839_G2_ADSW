@@ -1,0 +1,36 @@
+@startuml
+title CU-CIT-04 Agendar Walk-in (RF-CIT-04) - Diagrama de actividad
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FCE4FA
+skinparam ActivityBorderColor #8E1F86
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ArrowColor #555555
+skinparam SwimlaneTitleFontStyle bold
+|Recepcionista|
+start
+:Elegir "Walk-in";
+|Sistema|
+if (¿La sucursal atiende walk-in?) then (no)
+  :No habilitar la opción (CA-01);
+  stop
+else (sí)
+endif
+|Recepcionista|
+:Buscar al paciente (o registrarlo con RF-PAC-01);
+:Seleccionar médico o especialidad;
+|Sistema|
+if (¿La fecha es el día en curso?) then (no)
+  :Rechazar la operación (CA-02);
+  stop
+else (sí)
+endif
+:Proponer el primer slot libre y bloquearlo de inmediato;
+|Recepcionista|
+:Registrar el pago en caja «include» CU-PAG-02;
+|Sistema|
+:DirectorCita arma la cita tipo Walk-in -> CONFIRMADA\ncon asistencia confirmada (CA-03);
+:Notificar al médico (RF-DIS-05);
+:Registrar en la auditoría (RNF-13);
+stop
+@enduml
